@@ -535,15 +535,17 @@
     }
 
     /* Print Styles */
-    @page { margin: 12mm; }
-    @page portrait-page { size: A4 portrait; margin: 12mm; }
-    @page ledger-page { size: A4 landscape; margin: 10mm; }
+    @page { margin: 10mm 12mm; }
+    @page portrait-page { size: A4 portrait; margin: 10mm 12mm; }
+    @page ledger-page { size: A4 landscape; margin: 10mm 12mm; }
     @media print {
       html, body {
-        width: 100%;
+        width: auto;
+        margin: 0;
+        padding: 0;
         background: #ffffff;
         color: #000000;
-        font-size: 12pt;
+        font-size: 11.5pt;
       }
       .topbar,
       .sidebar,
@@ -559,8 +561,7 @@
         padding: 0;
         margin: 0;
       }
-      .main-area,
-      #print-bundle-container {
+      .main-area {
         width: 100%;
       }
       .paper-card {
@@ -568,32 +569,48 @@
         box-shadow: none;
         padding: 0;
       }
-      body.printing-month #paper-content {
+      body.printing-month .shell {
         display: none !important;
       }
       body.printing-month #print-bundle-container {
         display: block !important;
+        width: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       .print-daily-page {
         page: portrait-page;
-        width: 100%;
+        width: 186mm;
+        max-width: 100%;
+        margin: 0 auto;
       }
       .print-ledger-page {
         page: ledger-page;
         page-break-before: always;
         break-before: page;
-        width: 277mm;
-        min-width: 100%;
+        width: 273mm !important;
+        max-width: none !important;
+        margin: 0 auto;
         box-sizing: border-box;
       }
-      .print-ledger-page .table-wrap,
+      .print-ledger-page .table-wrap {
+        width: 273mm !important;
+        overflow: visible !important;
+      }
       .print-ledger-page table.gov-table {
-        width: 100% !important;
+        width: 273mm !important;
+        table-layout: fixed !important;
+        font-size: 9.5pt;
+      }
+      .print-ledger-page table.gov-table th,
+      .print-ledger-page table.gov-table td {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
       }
       .table-wrap { overflow: visible; }
       table.gov-table {
         width: 100%;
-        font-size: 10.5pt;
+        font-size: 10pt;
       }
       table.gov-table tr {
         page-break-inside: avoid;
@@ -665,9 +682,9 @@
       </div>
 
       <section class="paper-card" id="paper-content"></section>
-      <div id="print-bundle-container" class="print-bundle"></div>
     </main>
   </div>
+  <div id="print-bundle-container" class="print-bundle"></div>
 
   <!-- Add / Edit Transaction Modal -->
   <div class="modal-backdrop" id="tx-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
@@ -2008,26 +2025,41 @@
           </div>
           <div class="table-wrap">
             <table class="gov-table">
+              <colgroup>
+                <col style="width:3.5%">
+                <col style="width:4.5%">
+                <col style="width:3.5%">
+                <col style="width:9%">
+                <col style="width:23%">
+                <col style="width:7.5%">
+                <col style="width:6.5%">
+                <col style="width:7.5%">
+                <col style="width:7.5%">
+                <col style="width:6.5%">
+                <col style="width:8%">
+                <col style="width:7.5%">
+                <col style="width:5.5%">
+              </colgroup>
               <thead>
                 <tr>
                   <th colspan="3">${esc(blk.yearLabel)}</th>
-                  <th rowspan="2" style="width:110px;">ที่เอกสาร</th>
-                  <th rowspan="2" style="min-width:210px;">รายการ</th>
-                  <th rowspan="2" style="width:95px;">รับ</th>
+                  <th rowspan="2">ที่เอกสาร</th>
+                  <th rowspan="2">รายการ</th>
+                  <th rowspan="2">รับ</th>
                   <th colspan="3">จ่าย</th>
                   <th colspan="3">คงเหลือ</th>
-                  <th rowspan="2" style="width:100px;">หมายเหตุ</th>
+                  <th rowspan="2">หมายเหตุ</th>
                 </tr>
                 <tr>
-                  <th style="width:40px;">วัน</th>
-                  <th style="width:52px;">เดือน</th>
-                  <th style="width:40px;">ปี</th>
-                  <th style="width:85px;">ลูกหนี้</th>
-                  <th style="width:95px;">ค่าใช้จ่าย</th>
-                  <th style="width:95px;">รวม</th>
-                  <th style="width:85px;">เงินสด</th>
-                  <th style="width:105px;">เงินฝากธนาคาร</th>
-                  <th style="width:95px;">เงินฝากส่วนราชการฯ</th>
+                  <th>วัน</th>
+                  <th>เดือน</th>
+                  <th>ปี</th>
+                  <th>ลูกหนี้</th>
+                  <th>ค่าใช้จ่าย</th>
+                  <th>รวม</th>
+                  <th>เงินสด</th>
+                  <th>เงินฝากธนาคาร</th>
+                  <th>เงินฝากส่วนราชการฯ</th>
                 </tr>
               </thead>
               <tbody>

@@ -473,6 +473,26 @@
     .sig-line {
       margin-top: 28px;
       margin-bottom: 4px;
+      display: flex;
+      align-items: baseline;
+      width: 100%;
+    }
+    .sig-prefix {
+      flex: 1;
+      text-align: right;
+      padding-right: 6px;
+      white-space: nowrap;
+    }
+    .sig-dots {
+      flex: 0 0 auto;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .sig-suffix {
+      flex: 1;
+      text-align: left;
+      padding-left: 6px;
+      white-space: nowrap;
     }
     .committee-box {
       margin-top: 22px;
@@ -589,6 +609,64 @@
       text-align: center;
       padding: 36px 16px;
       color: var(--muted);
+    }
+
+    /* Auth Gate */
+    body.app-locked .topbar,
+    body.app-locked .shell {
+      display: none !important;
+    }
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+    }
+    .auth-gate.hidden {
+      display: none;
+    }
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+      width: 100%;
+      max-width: 400px;
+      overflow: hidden;
+    }
+    .auth-card-head {
+      background: var(--brand);
+      color: var(--brand-ink);
+      padding: 22px 24px;
+      text-align: center;
+    }
+    .auth-card-head h2 {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .auth-card-head p {
+      margin: 0;
+      font-size: 13px;
+      opacity: 0.88;
+    }
+    .auth-card-body {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .auth-input-wrap {
+      display: flex;
+      gap: 6px;
+    }
+    .auth-input-wrap input {
+      flex: 1;
+      min-width: 0;
     }
 
     @media (max-width: 960px) {
@@ -766,7 +844,27 @@
     }
   </style>
 <style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
-<body>
+<body class="app-locked">
+
+  <div class="auth-gate" id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="auth-card">
+      <div class="auth-card-head">
+        <h2 id="auth-title">ระบบทะเบียนคุมสถานศึกษา</h2>
+        <p>กรุณากรอกรหัสผ่านเพื่อเข้าใช้งานระบบ</p>
+      </div>
+      <form id="auth-form" class="auth-card-body">
+        <div class="form-group">
+          <label for="auth-password-input">รหัสผ่าน</label>
+          <div class="auth-input-wrap">
+            <input type="password" id="auth-password-input" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required autofocus>
+            <button type="button" class="btn btn-secondary btn-sm" id="auth-toggle-vis">แสดง</button>
+          </div>
+        </div>
+        <div class="form-error" id="auth-error" style="margin-top:0;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">เข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </div>
 
   <header class="topbar">
     <div class="topbar-brand">
@@ -795,6 +893,7 @@
         </div>
       </div>
       <button type="button" class="btn btn-light" id="btn-school-settings">ตั้งค่าหัวเอกสาร</button>
+      <button type="button" class="btn btn-light" id="btn-change-password">เปลี่ยนรหัสผ่าน</button>
       <button type="button" class="btn btn-light" id="btn-save-now">จัดเก็บบันทึก</button>
       <button type="button" class="btn btn-light" id="btn-import-excel">นำเข้า Excel</button>
       <button type="button" class="btn btn-light" id="btn-export-excel">ส่งออก Excel</button>
@@ -1109,6 +1208,39 @@
     </div>
   </div>
 
+  <!-- Change Password Modal -->
+  <div class="modal-backdrop" id="password-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="password-modal-title">
+    <div class="modal" style="max-width:440px;">
+      <div class="modal-head">
+        <h3 id="password-modal-title">เปลี่ยนรหัสผ่าน</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="pw-modal-close">ปิด</button>
+      </div>
+      <form id="password-form">
+        <div class="modal-body">
+          <div class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-group">
+              <label for="pw-current">รหัสผ่านเดิม</label>
+              <input type="password" id="pw-current" autocomplete="current-password" required>
+            </div>
+            <div class="form-group">
+              <label for="pw-new">รหัสผ่านใหม่</label>
+              <input type="password" id="pw-new" autocomplete="new-password" required>
+            </div>
+            <div class="form-group">
+              <label for="pw-confirm">ยืนยันรหัสผ่านใหม่</label>
+              <input type="password" id="pw-confirm" autocomplete="new-password" required>
+            </div>
+          </div>
+          <div class="form-error" id="pw-form-error"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="pw-cancel">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกรหัสผ่านใหม่</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Confirm Modal -->
   <div class="modal-backdrop" id="confirm-modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal" style="max-width:420px;">
@@ -1129,6 +1261,73 @@
     (async function () {
       const STORAGE_KEY = "school_control_register_v1";
       const THEME_STORAGE_KEY = "school_control_register_theme_v1";
+      const AUTH_STORAGE_KEY = "school_control_register_auth_v1";
+      const SESSION_AUTH_KEY = "school_control_register_unlocked_v1";
+      const DEFAULT_PASSWORD = "72010009";
+
+      function getSavedPassword() {
+        try {
+          const saved = localStorage.getItem(AUTH_STORAGE_KEY);
+          if (saved !== null && saved !== "") return saved;
+        } catch (e) { /* ignore */ }
+        return DEFAULT_PASSWORD;
+      }
+
+      function saveNewPassword(pw) {
+        try {
+          localStorage.setItem(AUTH_STORAGE_KEY, pw);
+        } catch (e) { /* ignore */ }
+      }
+
+      function unlockApp() {
+        document.body.classList.remove("app-locked");
+        const gate = document.getElementById("auth-gate");
+        if (gate) gate.classList.add("hidden");
+        try {
+          sessionStorage.setItem(SESSION_AUTH_KEY, "1");
+        } catch (e) { /* ignore */ }
+      }
+
+      try {
+        if (sessionStorage.getItem(SESSION_AUTH_KEY) === "1") {
+          unlockApp();
+        }
+      } catch (e) { /* ignore */ }
+
+      const authForm = document.getElementById("auth-form");
+      const authInput = document.getElementById("auth-password-input");
+      const authError = document.getElementById("auth-error");
+      const authToggleVis = document.getElementById("auth-toggle-vis");
+
+      if (authToggleVis && authInput) {
+        authToggleVis.addEventListener("click", () => {
+          const isHidden = authInput.type === "password";
+          authInput.type = isHidden ? "text" : "password";
+          authToggleVis.textContent = isHidden ? "ซ่อน" : "แสดง";
+          authInput.focus();
+        });
+      }
+
+      if (authForm) {
+        authForm.addEventListener("submit", e => {
+          e.preventDefault();
+          const entered = authInput ? authInput.value : "";
+          if (entered === getSavedPassword()) {
+            if (authError) authError.style.display = "none";
+            if (authInput) authInput.value = "";
+            unlockApp();
+          } else {
+            if (authError) {
+              authError.textContent = "รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง";
+              authError.style.display = "block";
+            }
+            if (authInput) {
+              authInput.select();
+              authInput.focus();
+            }
+          }
+        });
+      }
 
       const THEME_PRESETS = {
         navy:    { brand: "#1e3a5f", brandHover: "#152a45", accent: "#0284c7", accentHover: "#0369a1", bg: "#f1f5f9", navActiveBg: "#e0f2fe" },
@@ -1772,12 +1971,12 @@
 
             <div class="sig-section">
               <div class="sig-box">
-                <div class="sig-line">ลงชื่อ ............................................... ผู้จัดทำรายงาน</div>
+                <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">ผู้จัดทำรายงาน</span></div>
                 <div>(${esc(state.preparerName)})</div>
                 <div>${esc(state.preparerRole)}</div>
               </div>
               <div class="sig-box">
-                <div class="sig-line">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
+                <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">หัวหน้าหน่วยงานย่อย</span></div>
                 <div>(${esc(state.directorName)})</div>
                 <div style="white-space:pre-line;">${esc(state.directorRole)}</div>
               </div>
@@ -2203,6 +2402,48 @@
       document.getElementById("settings-modal-close").addEventListener("click", closeSettingsModal);
       document.getElementById("settings-cancel").addEventListener("click", closeSettingsModal);
 
+      // Change Password Modal
+      function openPasswordModal() {
+        document.getElementById("pw-current").value = "";
+        document.getElementById("pw-new").value = "";
+        document.getElementById("pw-confirm").value = "";
+        document.getElementById("pw-form-error").style.display = "none";
+        document.getElementById("password-modal-backdrop").classList.add("open");
+      }
+      function closePasswordModal() {
+        document.getElementById("password-modal-backdrop").classList.remove("open");
+      }
+      document.getElementById("btn-change-password").addEventListener("click", openPasswordModal);
+      document.getElementById("pw-modal-close").addEventListener("click", closePasswordModal);
+      document.getElementById("pw-cancel").addEventListener("click", closePasswordModal);
+      document.getElementById("password-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const currentPw = document.getElementById("pw-current").value;
+        const newPw = document.getElementById("pw-new").value;
+        const confirmPw = document.getElementById("pw-confirm").value;
+        const errEl = document.getElementById("pw-form-error");
+
+        if (currentPw !== getSavedPassword()) {
+          errEl.textContent = "รหัสผ่านเดิมไม่ถูกต้อง";
+          errEl.style.display = "block";
+          return;
+        }
+        if (!newPw) {
+          errEl.textContent = "กรุณาระบุรหัสผ่านใหม่";
+          errEl.style.display = "block";
+          return;
+        }
+        if (newPw !== confirmPw) {
+          errEl.textContent = "รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน";
+          errEl.style.display = "block";
+          return;
+        }
+        saveNewPassword(newPw);
+        errEl.style.display = "none";
+        closePasswordModal();
+        setStatus("เปลี่ยนรหัสผ่านเรียบร้อยแล้ว");
+      });
+
       // Confirm Modal
       function openConfirm(msg, onYes) {
         document.getElementById("confirm-message").textContent = msg;
@@ -2414,12 +2655,12 @@
           </div>
           <div class="sig-section">
             <div class="sig-box">
-              <div class="sig-line">ลงชื่อ ............................................... ผู้จัดทำรายงาน</div>
+              <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">ผู้จัดทำรายงาน</span></div>
               <div>(${esc(state.preparerName)})</div>
               <div>${esc(state.preparerRole)}</div>
             </div>
             <div class="sig-box">
-              <div class="sig-line">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
+              <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">หัวหน้าหน่วยงานย่อย</span></div>
               <div>(${esc(state.directorName)})</div>
               <div style="white-space:pre-line;">${esc(state.directorRole)}</div>
             </div>

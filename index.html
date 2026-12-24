@@ -545,8 +545,11 @@
         padding: 0;
         background: #ffffff;
         color: #000000;
-        font-size: 11.5pt;
+        font-size: 9.5pt;
       }
+      .doc-header h2 { font-size: 12pt; }
+      .doc-header p { font-size: 9pt; }
+      .block-meta { font-size: 9pt; }
       .topbar,
       .sidebar,
       .toolbar-card,
@@ -602,7 +605,7 @@
       .print-ledger-page table.gov-table {
         width: 273mm !important;
         table-layout: fixed !important;
-        font-size: 9.5pt;
+        font-size: 8pt;
       }
       .print-ledger-page table.gov-table th,
       .print-ledger-page table.gov-table td {
@@ -616,12 +619,12 @@
       }
       body.printing-ledger #paper-content table.gov-table {
         width: 100% !important;
-        font-size: 9.5pt;
+        font-size: 8pt;
       }
       .table-wrap { overflow: visible; }
       table.gov-table {
         width: 100%;
-        font-size: 10pt;
+        font-size: 8.5pt;
       }
       table.gov-table tr {
         page-break-inside: avoid;
@@ -1647,12 +1650,38 @@
         });
       }
 
+      function setPrintOrientation(orientation) {
+        let styleEl = document.getElementById("dynamic-print-page-style");
+        if (!styleEl) {
+          styleEl = document.createElement("style");
+          styleEl.id = "dynamic-print-page-style";
+          document.head.appendChild(styleEl);
+        }
+        styleEl.textContent = `@page { size: A4 ${orientation}; margin: 10mm 12mm; }`;
+      }
+
+      function syncPrintLayoutForCurrentView() {
+        if (document.body.classList.contains("printing-month")) return;
+        if (activeView === "daily") {
+          document.body.classList.remove("printing-ledger");
+          setPrintOrientation("portrait");
+        } else {
+          document.body.classList.add("printing-ledger");
+          setPrintOrientation("landscape");
+        }
+      }
+
+      window.addEventListener("beforeprint", () => {
+        syncPrintLayoutForCurrentView();
+      });
+
       function renderAll() {
         document.getElementById("topbar-school").textContent = `ระบบทะเบียนคุมสถานศึกษา — ${state.schoolName}`;
         renderNav();
         renderToolbar();
         if (activeView === "daily") renderDailyReport();
         else renderLedger();
+        syncPrintLayoutForCurrentView();
       }
 
       // Modal Helpers
@@ -1863,36 +1892,10 @@
         printDropdown.classList.remove("open");
       });
 
-      function setPrintOrientation(orientation) {
-        let styleEl = document.getElementById("dynamic-print-page-style");
-        if (!styleEl) {
-          styleEl = document.createElement("style");
-          styleEl.id = "dynamic-print-page-style";
-          document.head.appendChild(styleEl);
-        }
-        styleEl.textContent = `@page { size: A4 ${orientation}; margin: 10mm 12mm; }`;
-      }
-
       document.getElementById("btn-print-current").addEventListener("click", () => {
         printDropdown.classList.remove("open");
         document.body.classList.remove("printing-month");
-        if (activeView === "daily") {
-          document.body.classList.remove("printing-ledger");
-          setPrintOrientation("portrait");
-        } else {
-          document.body.classList.add("printing-ledger");
-          setPrintOrientation("landscape");
-        }
-        const cleanupCurrent = () => {
-          document.body.classList.remove("printing-ledger");
-          window.removeEventListener("pointerdown", cleanupCurrent);
-          window.removeEventListener("keydown", cleanupCurrent);
-        };
-        window.addEventListener("afterprint", cleanupCurrent, { once: true });
-        setTimeout(() => {
-          window.addEventListener("pointerdown", cleanupCurrent, { once: true });
-          window.addEventListener("keydown", cleanupCurrent, { once: true });
-        }, 500);
+        syncPrintLayoutForCurrentView();
         window.print();
       });
 

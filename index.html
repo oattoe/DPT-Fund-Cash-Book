@@ -2082,6 +2082,10 @@
             `;
           }).join("");
 
+          const delBlockBtn = ledger.blocks.length > 1
+            ? `<button type="button" class="btn btn-danger btn-sm no-print btn-del-block" data-block="${idx}">ลบเดือนนี้</button>`
+            : "";
+
           return `
             <div class="block-card">
               <div class="doc-header">
@@ -2090,6 +2094,7 @@
               </div>
               <div class="block-meta">
                 <span>${esc(getBlockTitle(blk))}</span>
+                ${delBlockBtn}
               </div>
               <div class="table-wrap">
                 <table class="gov-table">
@@ -2154,6 +2159,37 @@
               recalcLedgerBlocks(ledger);
               syncDailyFromLedgers();
               saveState("ลบรายการและคำนวณยอดใหม่แล้ว");
+              renderAll();
+            });
+          });
+        });
+        paper.querySelectorAll(".btn-del-block").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const bIdx = Number(btn.dataset.block);
+            const blk = ledger.blocks[bIdx];
+            if (!blk || ledger.blocks.length <= 1) return;
+            const blockTitle = getBlockTitle(blk);
+            const blockInfo = getBlockKeyFromEntry(blk);
+            const txCount = (blk.entries || []).filter(e => !e.desc.includes("ยอดคงเหลือยกมา")).length;
+            const msg = txCount > 0
+              ? `ตาราง "${blockTitle}" มีรายการรับ-จ่ายอยู่ ${txCount} รายการ ต้องการลบเดือนนี้ออกจากทุกทะเบียนคุมใช่หรือไม่?`
+              : `ต้องการลบตาราง "${blockTitle}" ออกจากทุกทะเบียนคุมใช่หรือไม่?`;
+            openConfirm(msg, () => {
+              state.ledgers.forEach(l => {
+                if (!l.blocks || l.blocks.length <= 1) return;
+                if (blockInfo) {
+                  l.blocks = l.blocks.filter(b => {
+                    const info = getBlockKeyFromEntry(b);
+                    return !info || info.key !== blockInfo.key;
+                  });
+                } else if (l.id === ledger.id) {
+                  l.blocks.splice(bIdx, 1);
+                }
+                recalcLedgerBlocks(l);
+              });
+              selectedBlockIndex = "all";
+              syncDailyFromLedgers();
+              saveState(`ลบตาราง "${blockTitle}" ออกจากทุกทะเบียนคุมแล้ว`);
               renderAll();
             });
           });

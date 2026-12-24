@@ -958,8 +958,12 @@
               </select>
             </div>
             <div class="form-group full">
-              <label for="al-name">ชื่อรายการ</label>
+              <label for="al-name">ชื่อรายการ (แสดงในหัวตารางและรายงานคงเหลือประจำวัน)</label>
               <input type="text" id="al-name" placeholder="เช่น เงินอุดหนุนโครงการพิเศษ" required>
+            </div>
+            <div class="form-group full">
+              <label for="al-short-name">ชื่อย่อ (แสดงในแถบเมนูด้านซ้าย)</label>
+              <input type="text" id="al-short-name" placeholder="เช่น โครงการพิเศษ (หากเว้นว่างจะใช้ชื่อรายการ)">
             </div>
             <div class="form-group">
               <label for="al-account-no">เลขที่บัญชี</label>
@@ -1284,7 +1288,7 @@
         const nonBudget = state.ledgers.filter(l => !l.group.includes("รายได้สถานศึกษา"));
         const revenue = state.ledgers.filter(l => l.group.includes("รายได้สถานศึกษา"));
 
-        const filterFn = l => !q || l.name.toLowerCase().includes(q) || l.category.toLowerCase().includes(q);
+        const filterFn = l => !q || l.name.toLowerCase().includes(q) || (l.shortName && l.shortName.toLowerCase().includes(q)) || l.category.toLowerCase().includes(q);
 
         const nbFiltered = nonBudget.filter(filterFn);
         if (nbFiltered.length > 0) {
@@ -1293,7 +1297,7 @@
             const bal = getLedgerLatestBalance(l);
             html += `
               <button type="button" class="nav-item ${activeView === l.id ? "active" : ""}" data-view="${esc(l.id)}">
-                <span>${esc(l.name)}</span>
+                <span>${esc(l.shortName || l.name)}</span>
                 <span class="nav-item-bal">${fmt(bal.total)}</span>
               </button>
             `;
@@ -1307,7 +1311,7 @@
             const bal = getLedgerLatestBalance(l);
             html += `
               <button type="button" class="nav-item ${activeView === l.id ? "active" : ""}" data-view="${esc(l.id)}">
-                <span>${esc(l.name)}</span>
+                <span>${esc(l.shortName || l.name)}</span>
                 <span class="nav-item-bal">${fmt(bal.total)}</span>
               </button>
             `;
@@ -2635,6 +2639,7 @@
         document.getElementById("al-form-error").style.display = "none";
         document.getElementById("al-group").value = "ทะเบียนคุมนอกงบประมาณ";
         document.getElementById("al-name").value = "";
+        document.getElementById("al-short-name").value = "";
         document.getElementById("al-account-no").value = "";
         document.getElementById("al-account-name").value = "";
         document.getElementById("al-init-bank").value = "0";
@@ -2661,6 +2666,7 @@
           ? "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา"
           : "ทะเบียนคุมนอกงบประมาณ";
         document.getElementById("al-name").value = ledger.name;
+        document.getElementById("al-short-name").value = ledger.shortName || "";
         document.getElementById("al-account-no").value = accNo || "";
         document.getElementById("al-account-name").value = matchedBank ? matchedBank.accountName : "";
         document.getElementById("al-show-daily").checked = Boolean(matchedRow);
@@ -2677,6 +2683,7 @@
         e.preventDefault();
         const group = document.getElementById("al-group").value;
         const name = document.getElementById("al-name").value.trim();
+        const shortName = document.getElementById("al-short-name").value.trim();
         const accountNo = document.getElementById("al-account-no").value.trim();
         const accountName = document.getElementById("al-account-name").value.trim();
         const initBank = Math.round((parseFloat(document.getElementById("al-init-bank").value) || 0) * 100) / 100;
@@ -2705,6 +2712,7 @@
 
           ledger.group = group;
           ledger.name = name;
+          ledger.shortName = shortName;
           ledger.category = `ประเภท ${name}`;
           ledger.accountNo = accountNo;
 
@@ -2770,6 +2778,7 @@
         state.ledgers.push({
           id: name,
           name,
+          shortName,
           group,
           category: `ประเภท ${name}`,
           accountNo,

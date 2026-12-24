@@ -2929,11 +2929,15 @@
 
             // Build lookup for ledger metadata from _meta
             const ledgerMetaBySheet = new Map();
+            const ledgerMetaByTrimmed = new Map();
+            const ledgerMetaByCategory = new Map();
             const ledgerOrderIndex = new Map();
             if (meta && Array.isArray(meta.ledgerOrder)) {
               meta.ledgerOrder.forEach((m, idx) => {
                 ledgerMetaBySheet.set(m.sheetName, m);
-                ledgerOrderIndex.set(m.sheetName, idx);
+                ledgerMetaByTrimmed.set(String(m.sheetName || "").trim(), m);
+                if (m.category) ledgerMetaByCategory.set(m.category, m);
+                ledgerOrderIndex.set(m.id || m.sheetName, idx);
               });
             }
 
@@ -2942,16 +2946,18 @@
               if (skipSheets.has(sname)) return;
               const ws = wb.Sheets[sname];
               const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
-              const lMeta = ledgerMetaBySheet.get(sname);
-              let groupTitle = lMeta ? lMeta.group : "ทะเบียนคุมนอกงบประมาณ";
-              let catTitle = lMeta ? lMeta.category : `ประเภท ${sname}`;
-              if (!lMeta) {
-                for (let r = 0; r < Math.min(5, rows.length); r++) {
-                  const v = String((rows[r] && rows[r][0]) || "").trim();
-                  if (v.includes("ทะเบียนคุม")) groupTitle = v;
-                  else if (v.includes("ประเภท")) catTitle = v;
-                }
+              let parsedGroup = "ทะเบียนคุมนอกงบประมาณ";
+              let parsedCat = `ประเภท ${sname}`;
+              for (let r = 0; r < Math.min(5, rows.length); r++) {
+                const v = String((rows[r] && rows[r][0]) || "").trim();
+                if (v.includes("ทะเบียนคุม")) parsedGroup = v;
+                else if (v.includes("ประเภท")) parsedCat = v;
               }
+              const lMeta = ledgerMetaBySheet.get(sname)
+                || ledgerMetaByTrimmed.get(sname.trim())
+                || ledgerMetaByCategory.get(parsedCat);
+              const groupTitle = lMeta ? lMeta.group : parsedGroup;
+              const catTitle = lMeta ? lMeta.category : parsedCat;
               const blocks = [];
               let currentBlock = null;
               for (let r = 0; r < rows.length; r++) {
@@ -3004,8 +3010,8 @@
 
             if (meta && Array.isArray(meta.ledgerOrder) && newLedgers.length > 0) {
               newLedgers.sort((a, b) => {
-                const ia = ledgerOrderIndex.has(a._sheetName) ? ledgerOrderIndex.get(a._sheetName) : 999999;
-                const ib = ledgerOrderIndex.has(b._sheetName) ? ledgerOrderIndex.get(b._sheetName) : 999999;
+                const ia = ledgerOrderIndex.has(a.id) ? ledgerOrderIndex.get(a.id) : (ledgerOrderIndex.has(a._sheetName) ? ledgerOrderIndex.get(a._sheetName) : 999999);
+                const ib = ledgerOrderIndex.has(b.id) ? ledgerOrderIndex.get(b.id) : (ledgerOrderIndex.has(b._sheetName) ? ledgerOrderIndex.get(b._sheetName) : 999999);
                 return ia - ib;
               });
             }

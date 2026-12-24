@@ -1,0 +1,2057 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ระบบทะเบียนคุมสถานศึกษา</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="about:invalid#zPythonSafez"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #cbd5e1;
+      --border-light: #e2e8f0;
+      --ink: #0f172a;
+      --muted: #475569;
+      --brand: #1e3a5f;
+      --brand-hover: #152a45;
+      --brand-ink: #ffffff;
+      --accent: #0284c7;
+      --danger: #dc2626;
+      --danger-hover: #b91c1c;
+      --success: #15803d;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.05);
+      --font: "Sarabun", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Thai", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.5;
+      font-size: 15px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--brand);
+      color: var(--brand-ink);
+      padding: 12px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+    }
+    .topbar-title {
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar-title h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .topbar-title span {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .save-status {
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+    }
+
+    /* Buttons */
+    .btn {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .btn-primary { background: var(--brand); color: var(--brand-ink); }
+    .btn-primary:hover { background: var(--brand-hover); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: #0369a1; }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .btn-light { background: rgba(255,255,255,0.15); color: #fff; border-color: rgba(255,255,255,0.25); }
+    .btn-light:hover { background: rgba(255,255,255,0.25); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover { background: var(--danger-hover); }
+    .btn-sm { padding: 4px 9px; font-size: 13px; border-radius: 5px; }
+
+    /* Shell Layout */
+    .shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: sticky;
+      top: 76px;
+      max-height: calc(100vh - 96px);
+      display: flex;
+      flex-direction: column;
+    }
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--surface-alt);
+    }
+    .sidebar-header input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font: inherit;
+      font-size: 14px;
+    }
+    .sidebar-header input:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+    .nav-list {
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 10px 10px 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .nav-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .nav-item:hover { background: var(--surface-alt); }
+    .nav-item.active {
+      background: #e0f2fe;
+      color: var(--brand);
+      font-weight: 700;
+    }
+    .nav-item-bal {
+      font-size: 12px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .nav-item.active .nav-item-bal { color: var(--brand); }
+
+    /* Main Content */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .toolbar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .filter-select {
+      font: inherit;
+      font-size: 14px;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    /* Paper Document Sheet */
+    .paper-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 28px 32px;
+    }
+    .doc-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .doc-header h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .doc-header p {
+      margin: 2px 0;
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin-bottom: 18px;
+    }
+    table.gov-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+    }
+    table.gov-table th,
+    table.gov-table td {
+      border: 1px solid #94a3b8;
+      padding: 6px 8px;
+      vertical-align: middle;
+    }
+    table.gov-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+      text-align: center;
+      color: var(--ink);
+    }
+    table.gov-table tbody tr:hover {
+      background: #f8fafc;
+    }
+    .num { text-align: right; white-space: nowrap; }
+    .center { text-align: center; white-space: nowrap; }
+    .sub-row td:first-child { padding-left: 26px; }
+    .group-row td { background: #f8fafc; font-weight: 700; }
+    .total-row td {
+      background: #f1f5f9;
+      font-weight: 700;
+      border-top: 2px solid #475569;
+      border-bottom: 2px double #475569;
+    }
+    .muted-zero { color: #94a3b8; }
+
+    /* Bank check sub-panel */
+    .daily-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .bank-box {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+      background: var(--surface-alt);
+    }
+    .bank-box h3 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    /* Signature blocks */
+    .sig-section {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 24px;
+      font-size: 14px;
+    }
+    .sig-box {
+      text-align: center;
+      line-height: 1.8;
+    }
+    .sig-line {
+      margin-top: 28px;
+      margin-bottom: 4px;
+    }
+    .committee-box {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+    .committee-sigs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      text-align: center;
+      margin-top: 26px;
+    }
+
+    /* Block header in ledger */
+    .block-card {
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px dashed var(--border);
+    }
+    .block-card:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .block-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; }
+    .modal-body { padding: 18px 20px; }
+    .modal-foot {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border-light);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--surface-alt);
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-group label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      font: inherit;
+      font-size: 14px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      width: 100%;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: 2px solid var(--accent);
+      border-color: var(--accent);
+    }
+    .form-error {
+      color: var(--danger);
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 960px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+        max-height: 300px;
+      }
+    }
+    @media (max-width: 600px) {
+      .paper-card { padding: 16px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .committee-sigs { grid-template-columns: 1fr; }
+    }
+
+    /* Print Styles */
+    @media print {
+      body {
+        background: #ffffff;
+        color: #000000;
+        font-size: 12pt;
+      }
+      .topbar,
+      .sidebar,
+      .toolbar-card,
+      .no-print,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .shell {
+        display: block;
+        max-width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+      .paper-card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+      }
+      .table-wrap { overflow: visible; }
+      table.gov-table { font-size: 10.5pt; }
+      table.gov-table th,
+      table.gov-table td {
+        border: 1px solid #000000;
+        padding: 4px 6px;
+      }
+      table.gov-table th { background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .total-row td { background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .block-card {
+        page-break-inside: avoid;
+        border-bottom: none;
+        margin-bottom: 18px;
+      }
+      .block-card + .block-card {
+        page-break-before: always;
+        break-before: page;
+      }
+    }
+  </style>
+<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1 id="topbar-school">ระบบทะเบียนคุมสถานศึกษา</h1>
+      <span>ทะเบียนคุมงบประมาณระบบบัญชี เงินอุดหนุน และเงินรายได้สถานศึกษา</span>
+    </div>
+    <div class="topbar-actions">
+      <span id="save-status" class="save-status">พร้อมใช้งาน</span>
+      <button type="button" class="btn btn-light" id="btn-school-settings">ตั้งค่าหัวเอกสาร</button>
+      <button type="button" class="btn btn-light" id="btn-save-now">จัดเก็บบันทึก</button>
+      <button type="button" class="btn btn-light" id="btn-import-excel">นำเข้า Excel</button>
+      <button type="button" class="btn btn-light" id="btn-export-excel">ส่งออก Excel</button>
+      <input type="file" id="excel-file-input" accept=".xlsx,.xls" style="display:none">
+      <button type="button" class="btn btn-accent" id="btn-print">พิมพ์เอกสาร</button>
+      <button type="button" class="btn btn-light" id="btn-new-fiscal-year">เริ่มปีงบประมาณใหม่</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar" aria-label="เมนูทะเบียนคุม">
+      <div class="sidebar-header" style="display:flex; flex-direction:column; gap:8px;">
+        <input type="search" id="nav-search" placeholder="ค้นหาทะเบียนคุม..." aria-label="ค้นหาทะเบียนคุม">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-add-ledger" style="width:100%; justify-content:center;">+ เพิ่มรายการทะเบียนคุม</button>
+      </div>
+      <nav class="nav-list" id="nav-list"></nav>
+    </aside>
+
+    <main class="main-area">
+      <div class="toolbar-card">
+        <div class="toolbar-left">
+          <strong id="active-view-title">รายงานเงินคงเหลือประจำวัน</strong>
+          <select id="period-filter" class="filter-select" style="display:none" aria-label="เลือกเดือนบัญชี"></select>
+        </div>
+        <div class="toolbar-right" id="view-actions"></div>
+      </div>
+
+      <section class="paper-card" id="paper-content"></section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Transaction Modal -->
+  <div class="modal-backdrop" id="tx-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tx-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="tx-modal-title">บันทึกรายการรับ-จ่าย</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="tx-modal-close">ปิด</button>
+      </div>
+      <form id="tx-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="tx-block">เดือนบัญชี</label>
+              <select id="tx-block" required></select>
+            </div>
+            <div class="form-group">
+              <label for="tx-doc">ที่เอกสาร</label>
+              <input type="text" id="tx-doc" placeholder="เช่น บจ14/2570 หรือ บร28ก...">
+            </div>
+            <div class="form-group">
+              <label for="tx-day">วัน</label>
+              <input type="text" id="tx-day" placeholder="เช่น 10" required>
+            </div>
+            <div class="form-group">
+              <label for="tx-month">เดือน (ย่อ)</label>
+              <input type="text" id="tx-month" placeholder="เช่น ธ.ค." required>
+            </div>
+            <div class="form-group">
+              <label for="tx-year">ปี (2 หลัก)</label>
+              <input type="text" id="tx-year" placeholder="เช่น 69" required>
+            </div>
+            <div class="form-group">
+              <label for="tx-channel">ช่องทางเงิน</label>
+              <select id="tx-channel">
+                <option value="bank">เงินฝากธนาคาร</option>
+                <option value="cash">เงินสด</option>
+                <option value="gov">เงินฝากส่วนราชการผู้เบิก</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="tx-desc">รายการ</label>
+              <input type="text" id="tx-desc" placeholder="ระบุรายละเอียดรายการรับหรือจ่าย" required>
+            </div>
+            <div class="form-group">
+              <label for="tx-receipt">รับ (บาท)</label>
+              <input type="number" step="0.01" id="tx-receipt" value="0">
+            </div>
+            <div class="form-group">
+              <label for="tx-expense">จ่าย - ค่าใช้จ่าย (บาท)</label>
+              <input type="number" step="0.01" id="tx-expense" value="0">
+            </div>
+            <div class="form-group">
+              <label for="tx-debtor">จ่าย - ลูกหนี้ (บาท)</label>
+              <input type="number" step="0.01" id="tx-debtor" value="0">
+            </div>
+            <div class="form-group">
+              <label for="tx-note">หมายเหตุ</label>
+              <input type="text" id="tx-note" placeholder="ระบุหมายเหตุ (ถ้ามี)">
+            </div>
+          </div>
+          <div class="form-error" id="tx-form-error"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="tx-cancel">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกรายการ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add New Period Modal -->
+  <div class="modal-backdrop" id="period-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="period-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="period-modal-title">เปิดเดือนบัญชีใหม่</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="period-modal-close">ปิด</button>
+      </div>
+      <form id="period-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="period-year-label">หัวข้อปี (พ.ศ.)</label>
+              <input type="text" id="period-year-label" value="พ.ศ.2569" required>
+            </div>
+            <div class="form-group">
+              <label for="period-day">วันที่ยอดยกมา</label>
+              <input type="text" id="period-day" placeholder="เช่น 31" required>
+            </div>
+            <div class="form-group">
+              <label for="period-month">เดือนยอดยกมา (ย่อ)</label>
+              <input type="text" id="period-month" placeholder="เช่น ธ.ค." required>
+            </div>
+            <div class="form-group">
+              <label for="period-year">ปี (2 หลัก)</label>
+              <input type="text" id="period-year" value="69" required>
+            </div>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin:10px 0 0;">ระบบจะยกยอดคงเหลือล่าสุดของทะเบียนนี้มาเป็น "ยอดคงเหลือยกมา" ให้อัตโนมัติ</p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="period-cancel">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">สร้างเดือนใหม่</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- School & Signatory Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="settings-modal-title">ตั้งค่าข้อมูลสถานศึกษาและผู้ลงนาม</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="settings-modal-close">ปิด</button>
+      </div>
+      <form id="settings-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="set-school">ชื่อสถานศึกษา</label>
+              <input type="text" id="set-school" required>
+            </div>
+            <div class="form-group full">
+              <label for="set-date">วันที่รายงานเงินคงเหลือประจำวัน</label>
+              <input type="text" id="set-date" required>
+            </div>
+            <div class="form-group">
+              <label for="set-prep-name">ผู้จัดทำรายงาน</label>
+              <input type="text" id="set-prep-name" required>
+            </div>
+            <div class="form-group">
+              <label for="set-prep-role">ตำแหน่งผู้จัดทำ</label>
+              <input type="text" id="set-prep-role" required>
+            </div>
+            <div class="form-group">
+              <label for="set-dir-name">หัวหน้าหน่วยงานย่อย / ผู้อำนวยการ</label>
+              <input type="text" id="set-dir-name" required>
+            </div>
+            <div class="form-group">
+              <label for="set-dir-role">ตำแหน่งหัวหน้าหน่วยงานย่อย</label>
+              <textarea id="set-dir-role" rows="2" required></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="settings-cancel">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกการตั้งค่า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- New Fiscal Year Modal -->
+  <div class="modal-backdrop" id="new-year-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="new-year-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="new-year-modal-title">ล้างข้อมูลเพื่อเริ่มต้นปีงบประมาณใหม่</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="ny-modal-close">ปิด</button>
+      </div>
+      <form id="new-year-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="ny-year-label">หัวข้อปีงบประมาณใหม่ (พ.ศ.)</label>
+              <input type="text" id="ny-year-label" value="พ.ศ.2570" required>
+            </div>
+            <div class="form-group">
+              <label for="ny-day">วันที่ยอดยกมา</label>
+              <input type="text" id="ny-day" value="30" required>
+            </div>
+            <div class="form-group">
+              <label for="ny-month">เดือนยอดยกมา (ย่อ)</label>
+              <input type="text" id="ny-month" value="ก.ย." required>
+            </div>
+            <div class="form-group">
+              <label for="ny-year">ปี (2 หลัก)</label>
+              <input type="text" id="ny-year" value="70" required>
+            </div>
+            <div class="form-group full">
+              <label for="ny-report-date">วันที่รายงานเงินคงเหลือประจำวัน</label>
+              <input type="text" id="ny-report-date" value="วันพฤหัสบดี ที่ 1 ตุลาคม พ.ศ. 2570" required>
+            </div>
+            <div class="form-group full" style="flex-direction:row; align-items:center; gap:8px; margin-top:4px;">
+              <input type="checkbox" id="ny-carry-balance" style="width:auto;">
+              <label for="ny-carry-balance" style="margin:0; font-weight:500; color:var(--ink); cursor:pointer;">ยกยอดคงเหลือสิ้นปีเดิมมาเป็นยอดยกมาปีใหม่ (หากไม่เลือก ระบบจะล้างยอดเป็น 0.00 ทั้งหมด)</label>
+            </div>
+          </div>
+          <p style="font-size:13px; color:var(--danger); margin:12px 0 0;">คำเตือน: การดำเนินการนี้จะล้างรายการรับ-จ่ายเก่าทั้งหมดในทุกทะเบียนคุมเพื่อเริ่มปีงบประมาณใหม่</p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="ny-cancel">ยกเลิก</button>
+          <button type="submit" class="btn btn-danger">ล้างไฟล์และเริ่มปีใหม่</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Ledger Modal -->
+  <div class="modal-backdrop" id="add-ledger-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="add-ledger-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="add-ledger-modal-title">เพิ่มรายการทะเบียนคุม</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="al-modal-close">ปิด</button>
+      </div>
+      <form id="add-ledger-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="al-group">หมวดหมู่ทะเบียนคุม</label>
+              <select id="al-group">
+                <option value="ทะเบียนคุมนอกงบประมาณ">ทะเบียนคุมนอกงบประมาณ</option>
+                <option value="ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา">ทะเบียนคุมเงินรายได้สถานศึกษา</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label for="al-name">ชื่อรายการ</label>
+              <input type="text" id="al-name" placeholder="เช่น เงินอุดหนุนโครงการพิเศษ" required>
+            </div>
+            <div class="form-group">
+              <label for="al-account-no">เลขที่บัญชี</label>
+              <input type="text" id="al-account-no" placeholder="เช่น 747-1-00969-1">
+            </div>
+            <div class="form-group">
+              <label for="al-account-name">ชื่อบัญชีธนาคาร (ถ้าเป็นบัญชีใหม่)</label>
+              <input type="text" id="al-account-name" placeholder="เช่น อุดหนุน">
+            </div>
+            <div class="form-group">
+              <label for="al-init-bank">ยอดคงเหลือยกมา - เงินฝากธนาคาร (บาท)</label>
+              <input type="number" step="0.01" id="al-init-bank" value="0">
+            </div>
+          </div>
+          <div class="form-error" id="al-form-error"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="al-cancel">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">เพิ่มทะเบียนคุม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirm-modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-head">
+        <h3 id="confirm-title">ยืนยันการดำเนินการ</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" style="margin:0;"></p>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="confirm-no">ยกเลิก</button>
+        <button type="button" class="btn btn-danger" id="confirm-yes">ยืนยัน</button>
+      </div>
+    </div>
+  </div>
+
+  <script id="app-data" type="application/json">{"schoolName": "โรงเรียนวัดดอนโพธิ์ทอง", "reportDate": "วันพุธ ที่ 9 ธันวาคม พ.ศ. 2569", "preparerName": "นายภาคภูมิ สุภศรี", "preparerRole": "เจ้าหน้าที่การเงินบัญชี", "directorName": "นางพรณภัสส์ อินรอดวงศ์", "directorRole": "ผู้อำนวยการโรงเรียนวัดอุทุมพราราม\nรักษาการในตำแหน่งผู้อำนวยการโรงเรียนวัดดอนโพธิ์ทอง", "dailyRows": [{"name": "เงินอุดหนุนค่าใช้จ่ายรายหัว", "isSub": false, "cash": 0.0, "bank": 216957.04, "gov": 0.0, "total": 216957.04, "accountNo": "747-1-00969-1"}, {"name": "เงินอุดหนุนปัจจัยพื้นฐาน", "isSub": false, "cash": 0.0, "bank": 0.0, "gov": 0.0, "total": 0.0, "accountNo": "747-1-00969-1"}, {"name": "เงินอุดหนุนปัจจัยพื้นฐาน ยากจนแบบมีเงื่อนไข (กสศ.)", "isSub": false, "cash": 0.0, "bank": 45.86, "gov": 0.0, "total": 45.86, "accountNo": "710-0-55772-0"}, {"name": "เงินอุดหนุนอาหารกลางวัน", "isSub": false, "cash": 0.0, "bank": 22287.0, "gov": 0.0, "total": 22287.0, "accountNo": "710-1-57232-4"}, {"name": "เงินกองทุนอาหารกลางวันเพื่อเพิ่มผลผลิตโครงการ", "isSub": false, "cash": 0.0, "bank": 89807.14, "gov": 0.0, "total": 89807.14, "accountNo": "710-0-19947-6"}, {"name": "เงินอุดหนุนจากท้องถิ่น", "isSub": false, "cash": 0.0, "bank": 0.0, "gov": 0.0, "total": 0.0, "accountNo": "710-1-71302-5"}, {"name": "เงินประกันสัญญา", "isSub": false, "cash": 0.0, "bank": 0.0, "gov": 7760.0, "total": 7760.0, "accountNo": ""}, {"name": "เงินนอกงบประมาณอื่นๆ", "isSub": false, "cash": 0.0, "bank": 0.0, "gov": 0.0, "total": 0.0, "accountNo": "747-1-00969-1"}, {"name": "เงินค่าหนังสือเรียนตามนโยบายเรียนฟรี 15 ปี", "isSub": false, "cash": 0.0, "bank": 7932.94, "gov": 0.0, "total": 7932.94, "accountNo": "747-1-00969-1"}, {"name": "เงินค่าเครื่องแบบนักเรียนตามนโยบายเรียนฟรี 15 ปี", "isSub": false, "cash": 0.0, "bank": 7950.0, "gov": 0.0, "total": 7950.0, "accountNo": "747-1-00969-1"}, {"name": "เงินอุปกรณ์การเรียนตามนโยบายเรียนฟรี 15 ปี", "isSub": false, "cash": 0.0, "bank": 13145.0, "gov": 0.0, "total": 13145.0, "accountNo": "747-1-00969-1"}, {"name": "เงินค่ากิจกรรมพัฒนาผู้เรียนตามนโยบายเรียนฟรี 15 ปี", "isSub": false, "cash": 0.0, "bank": 51215.0, "gov": 0.0, "total": 51215.0, "accountNo": "747-1-00969-1"}, {"name": "เงินบำรุงลูกเสือ เนตรนารี ยุวกาชาด", "isSub": false, "cash": 0.0, "bank": 1575.35, "gov": 0.0, "total": 1575.35, "accountNo": "710-1-71302-5"}, {"name": "รายได้การหาประโยชน์ในทรัพย์สิน", "isSub": true, "cash": 0.0, "bank": 3000.0, "gov": 0.0, "total": 3000.0, "accountNo": "710-1-71302-5"}, {"name": "เงินบริจาคไม่ระบุวัตถุประสงค์", "isSub": true, "cash": 0.0, "bank": 20334.94, "gov": 0.0, "total": 20334.94, "accountNo": "710-1-71302-5"}, {"name": "เงินกองทุนประชารัฐ", "isSub": true, "cash": 0.0, "bank": 2296.97, "gov": 0.0, "total": 2296.97, "accountNo": "513-0-28690-8"}, {"name": "เงินรายได้ค่าปรับจากการผิดสัญญา", "isSub": true, "cash": 0.0, "bank": 8576.5, "gov": 0.0, "total": 8576.5, "accountNo": "710-1-71302-5"}, {"name": "เงินบริจาคเพื่องานวันเด็ก", "isSub": true, "cash": 0.0, "bank": 0.0, "gov": 0.0, "total": 0.0, "accountNo": "710-1-71302-5"}, {"name": "เงินอื่น ๆ", "isSub": true, "cash": 0.0, "bank": 17526.16, "gov": 0.0, "total": 17526.16, "accountNo": "710-1-71302-5"}], "bankChecks": [{"accountNo": "747-1-00969-1", "amount": 297199.98, "accountName": "อุดหนุน"}, {"accountNo": "710-0-55772-0", "amount": 45.86, "accountName": "ปัจจัยพื้นฐานยากจน"}, {"accountNo": "710-1-57232-4", "amount": 22287.0, "accountName": "อาหารกลางวัน"}, {"accountNo": "710-0-19947-6", "amount": 89807.14, "accountName": "กองทุนอาหารกลางวัน"}, {"accountNo": "710-1-71302-5", "amount": 51012.95, "accountName": "บำรุงการศึกษา"}, {"accountNo": "513-0-28690-8", "amount": 2296.97, "accountName": "CONNEXT ED"}], "ledgers": [{"id": "ค่าใช้จ่ายรายหัว", "name": "ค่าใช้จ่ายรายหัว", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินอุดหนุนค่าใช้จ่ายรายหัว", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 143636.04, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บจ1/2570", "desc": "จ่ายค่าน้ำมันเชื้อเพลิง", "receipt": 0.0, "debtor": 0.0, "expense": 4000.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 139636.04, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บจ2/2570", "desc": "จ่ายค่าวัสดุ ก.ปฐมวัย", "receipt": 0.0, "debtor": 0.0, "expense": 5000.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 134636.04, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บจ3/2570", "desc": "จ่ายค่าวัสดุ ก.ประชุมคณะกรรมการสถานศึกษา", "receipt": 0.0, "debtor": 0.0, "expense": 500.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 134136.04, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บจ4/2570", "desc": "จ่ายค่าวัสดุ ก.สร้างภาคีเครือข่าย (MOU)", "receipt": 0.0, "debtor": 0.0, "expense": 500.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 133636.04, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บจ5/2570", "desc": "จ่ายค่าวัสดุ ก.หิ้วปิ่นโตเข้าวัด", "receipt": 0.0, "debtor": 0.0, "expense": 500.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 133136.04, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บจ7/2570", "desc": "จ่ายค่าวัสดุ ก.มารยาทไทย", "receipt": 0.0, "debtor": 0.0, "expense": 1500.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 131636.04, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บจ8/2570", "desc": "จ่ายค่าวัสดุ ก.ประชาสัมพันธ์", "receipt": 0.0, "debtor": 0.0, "expense": 500.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 131136.04, "balGov": 0.0, "note": ""}, {"day": "30", "month": "ต.ค.", "year": "69", "docNo": "บค3/2570", "desc": "จ่ายค่าสาธารณูปโภค", "receipt": 0.0, "debtor": 0.0, "expense": 5846.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 125290.04, "balGov": 0.0, "note": ""}, {"day": "30", "month": "ต.ค.", "year": "69", "docNo": "บท13/2570(1)", "desc": "ขออนุมัติเบิกเงินยืมค่าใช้จ่ายรายหัวให้โครงการอาหารกลางวัน", "receipt": 0.0, "debtor": 0.0, "expense": 50000.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 75290.04, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 75290.04, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บท16/2570(2)", "desc": "รับเงินคืนจากโครงการอาหารกลางวัน", "receipt": 50000.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 125290.04, "balGov": 0.0, "note": ""}, {"day": "6", "month": "พ.ย.", "year": "69", "docNo": "บร28ก53941/4(3)", "desc": "รับค่าจัดการเรียนการสอน", "receipt": 99240.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 224530.04, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "บจ9/2570", "desc": "จ่ายค่าน้ำมันเชื้อเพลิง", "receipt": 0.0, "debtor": 0.0, "expense": 2000.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 222530.04, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "บจ10/2570", "desc": "จ่ายค่าจ้างและเปลี่ยนไส้กรองน้ำ ก.ซ่อมบำรุง", "receipt": 0.0, "debtor": 0.0, "expense": 5050.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 217480.04, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "บจ11/2570", "desc": "จ่ายค่าวัสดุ ก.จัดหาวัสดุสำนักงาน", "receipt": 0.0, "debtor": 0.0, "expense": 16000.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 201480.04, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "บจ12/2570", "desc": "จ่ายค่ากล้องรักษาความปลอดภัย ก.จัดหาวัสดุสำนักงาน", "receipt": 0.0, "debtor": 0.0, "expense": 3040.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 198440.04, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "บจ13/2570", "desc": "จ่ายค่าวัสดุ ก.พัฒนาแหล่งเรียนรู้", "receipt": 0.0, "debtor": 0.0, "expense": 13140.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 185300.04, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "บค16/2570", "desc": "จ่ายค่าสาธารณูปโภค", "receipt": 0.0, "debtor": 0.0, "expense": 3163.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 182137.04, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 182137.04, "balGov": 0.0, "note": ""}, {"day": "4", "month": "ธ.ค.", "year": "69", "docNo": "บร28ก53941/5(3)", "desc": "รับเงินอุดหนุนค่าจัดการเรียนการสอน 2/2569 (30%)", "receipt": 34820.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 216957.04, "balGov": 0.0, "note": ""}]}]}, {"id": "ค่าหนังสือ", "name": "ค่าหนังสือ", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินอุดหนุนค่าหนังสือเรียน", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 7932.94, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 7932.94, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 7932.94, "balGov": 0.0, "note": ""}]}]}, {"id": "เครื่องแบบนักเรียน", "name": "เครื่องแบบนักเรียน", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินอุดหนุนค่าเครื่องแบบนักเรียน", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 7950.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 7950.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 7950.0, "balGov": 0.0, "note": ""}]}]}, {"id": "ค่าอุปกรณ์", "name": "ค่าอุปกรณ์", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินอุดหนุนค่าอุปกรณ์การเรียน", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 11780.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 11780.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บท14/2570(2)", "desc": "รับเงินยืมจากกิจกรรมพัฒนาคุณภาพผู้เรียน", "receipt": 5335.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 17115.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บค4/2570", "desc": "จ่ายค่าอุปกรณ์การเรียน อ.2", "receipt": 0.0, "debtor": 0.0, "expense": 1015.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 16100.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บค5/2570", "desc": "จ่ายค่าอุปกรณ์การเรียน อ.3", "receipt": 0.0, "debtor": 0.0, "expense": 580.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 15520.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บค6/2570", "desc": "จ่ายค่าอุปกรณ์การเรียน ป.1", "receipt": 0.0, "debtor": 0.0, "expense": 1540.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 13980.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บค7/2570", "desc": "จ่ายค่าอุปกรณ์การเรียน ป.3", "receipt": 0.0, "debtor": 0.0, "expense": 1760.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 12220.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บค8/2570", "desc": "จ่ายค่าอุปกรณ์การเรียน ป.4", "receipt": 0.0, "debtor": 0.0, "expense": 1320.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 10900.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บค9/2570", "desc": "จ่ายค่าอุปกรณ์การเรียน ป.5", "receipt": 0.0, "debtor": 0.0, "expense": 2860.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 8040.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บค10/2570", "desc": "จ่ายค่าอุปกรณ์การเรียน ป.6", "receipt": 0.0, "debtor": 0.0, "expense": 1540.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 6500.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บค11/2570", "desc": "จ่ายค่าอุปกรณ์การเรียน ม.1", "receipt": 0.0, "debtor": 0.0, "expense": 2080.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 4420.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บค12/2570", "desc": "จ่ายค่าอุปกรณ์การเรียน ม.2", "receipt": 0.0, "debtor": 0.0, "expense": 2340.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 2080.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บค13/2570", "desc": "จ่ายค่าอุปกรณ์การเรียน ม.3", "receipt": 0.0, "debtor": 0.0, "expense": 2080.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}, {"day": "6", "month": "พ.ย.", "year": "69", "docNo": "บร28ก53941/4(1)", "desc": "รับค่าอุปกรณ์การเรียน 2/2569 (70%)", "receipt": 13660.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 13660.0, "balGov": 0.0, "note": ""}, {"day": "6", "month": "พ.ย.", "year": "69", "docNo": "บท17/2570(1)", "desc": "ขออนุมัติเบิกเงินคืนให้กับกิจกรรมพัฒนาคุณภาพผู้เรียน", "receipt": 0.0, "debtor": 0.0, "expense": 5335.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 8325.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 8325.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "ธ.ค.", "year": "69", "docNo": "บร28ก53941/5(1)", "desc": "รับเงินอุดหนุนค่าอุปกรณ์การเรียน 2/2569 (30%)", "receipt": 4820.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 13145.0, "balGov": 0.0, "note": ""}]}]}, {"id": "พัฒนาผู้เรียน", "name": "พัฒนาผู้เรียน", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินอุดหนุนค่ากิจกรรมพัฒนาผู้เรียน", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 49080.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บจ6/2570", "desc": "จ่ายค่าวัสดุ ก.จิตศึกษา", "receipt": 0.0, "debtor": 0.0, "expense": 2000.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 47080.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 47080.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บท14/2570(1)", "desc": "ขออนุมัติยืมเงินกิจกรรมพัฒนาผู้เรียน ให้ค่าอุปกรณ์การเรียน", "receipt": 0.0, "debtor": 0.0, "expense": 5335.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 41745.0, "balGov": 0.0, "note": ""}, {"day": "6", "month": "พ.ย.", "year": "69", "docNo": "บร28ก53941/4(2)", "desc": "รับค่ากิจกรรมพัฒนาผู้เรียน 2/2569 (70%)", "receipt": 24750.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 66495.0, "balGov": 0.0, "note": ""}, {"day": "6", "month": "พ.ย.", "year": "69", "docNo": "บท17/2570(2)", "desc": "รับเงินคืนจากค่าอุปกรณ์การเรียน", "receipt": 5335.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 71830.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 71830.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "ธ.ค.", "year": "69", "docNo": "บร28ก53941/5(2)", "desc": "รับเงินอุดหนุนค่ากิจกรรมพัฒนาคุณภาพผู้เรียน 2/2569 (30%)", "receipt": 8735.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 80565.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ธ.ค.", "year": "69", "docNo": "บค17/2570", "desc": "จ่ายค่าวิทยากร ก.ลูกเสือ", "receipt": 0.0, "debtor": 0.0, "expense": 3600.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 76965.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ธ.ค.", "year": "69", "docNo": "บค18/2570", "desc": "จ่ายค่าวิทยากร ก.ลูกเสือ", "receipt": 0.0, "debtor": 0.0, "expense": 3600.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 73365.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ธ.ค.", "year": "69", "docNo": "บค19/2570", "desc": "จ่ายค่าวิทยากร ก.ลูกเสือ", "receipt": 0.0, "debtor": 0.0, "expense": 3600.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 69765.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ธ.ค.", "year": "69", "docNo": "บค20/2570", "desc": "จ่ายค่าวิทยากร ก.ลูกเสือ", "receipt": 0.0, "debtor": 0.0, "expense": 3600.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 66165.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ธ.ค.", "year": "69", "docNo": "บค21/2570", "desc": "จ่ายค่าวิทยากร ก.ลูกเสือ", "receipt": 0.0, "debtor": 0.0, "expense": 3600.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 62565.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ธ.ค.", "year": "69", "docNo": "บค22/2570", "desc": "จ่ายค่าวิทยากร ก.ลูกเสือ", "receipt": 0.0, "debtor": 0.0, "expense": 3600.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 58965.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ธ.ค.", "year": "69", "docNo": "บค23/2570", "desc": "จ่ายค่าอาหารว่างและเครื่องดื่ม ก.ลูกเสือ", "receipt": 0.0, "debtor": 0.0, "expense": 7750.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 51215.0, "balGov": 0.0, "note": ""}]}]}, {"id": "ปัจจัยพื้นฐาน(เขตพื้นที่)", "name": "ปัจจัยพื้นฐาน(เขตพื้นที่)", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภทอุดหนุนเงินปัจจัยพื้นฐานยากจนพิเศษ", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}]}, {"id": "ปัจจัยพื้นฐาน(กสศ.)", "name": "ปัจจัยพื้นฐาน(กสศ.)", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภทอุดหนุน เงินปัจจัยพื้นฐานยากจนพิเศษ แบบมีเงื่อนไข (กสศ.)", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 45.86, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 45.86, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 45.86, "balGov": 0.0, "note": ""}]}]}, {"id": "อาหารกลางวัน", "name": "อาหารกลางวัน", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินอาหารกลางวัน", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 7471.73, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บค1/2570", "desc": "จ่ายค่าจ้างแม่ครัว (28-30 ก.ย.,1-2,5-6,8-9 ต.ค. 69)", "receipt": 0.0, "debtor": 0.0, "expense": 2700.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 4771.73, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บค2/2570", "desc": "จ่ายค่าชดเชยอาหารกลางวัน (28-30 ก.ย.,1-2,5-6,8-9 ต.ค. 69)", "receipt": -17469.0, "debtor": -17469.0, "expense": -17469.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 4771.73, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บร28ก53941(1)", "desc": "รับเงินคืนจากโครงการอาหารกลางวัน 1/2569 ตามสัญญายืม 4/2569", "receipt": 1941.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 1941.0, "balBank": 4771.73, "balGov": 0.0, "note": "รับเป็นเงินสด"}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บท9/2570", "desc": "ขออนุมัติเบิกเงินคืนอบต.", "receipt": 0.0, "debtor": 0.0, "expense": 4728.0, "payTotal": 0.0, "balCash": 1941.0, "balBank": 43.73, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "บท9/2570", "desc": "จ่ายเงินคืน อบต.", "receipt": 0.0, "debtor": 0.0, "expense": 1941.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 43.73, "balGov": 0.0, "note": "จ่ายเป็นเงินสด"}, {"day": "12", "month": "ต.ค.", "year": "69", "docNo": "บทขบ2/2570", "desc": "ส่งเงินดอกเบี้ยอาหารกลางวัน", "receipt": 0.0, "debtor": 0.0, "expense": 43.73, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "ต.ค.", "year": "69", "docNo": "บท13/2570(2)", "desc": "รับเงินยืมจากหมวดค่าใช้จ่ายรายหัว", "receipt": 50000.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 50000.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "ต.ค.", "year": "69", "docNo": "บร28ก53941/2", "desc": "รับเงินอาหารกลางวันภาคเรียนที่ 1 ปีการศึกษา 2569 จำนวน 50 วัน", "receipt": 112050.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 162050.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "ต.ค.", "year": "69", "docNo": "บย1/2570", "desc": "สัญญายืมเงินให้นางอรวรรณ ผิวลออ ของโครงการอาหารกลางวัน", "receipt": 0.0, "debtor": 42702.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 119348.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 119348.0, "balGov": 0.0, "note": ""}, {"day": "4", "month": "พ.ย.", "year": "69", "docNo": "บท16/2570(1)", "desc": "ขออนุมัติเบิกเงินยืมคืนหมวดเงินค่าใช้จ่ายรายหัว", "receipt": 0.0, "debtor": 0.0, "expense": 50000.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 69348.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "บค14/2570", "desc": "จ่ายค่าจ้างแม่ครัว (2-6,9-13,16-20,23-27,30 พ.ย. 69)", "receipt": 0.0, "debtor": 0.0, "expense": 6300.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 63048.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "บค15/2570", "desc": "จ่ายค่าชดเชยอาหารกลางวัน (2-6,9-13,16-20,23-27,30 พ.ย. 69)", "receipt": 0.0, "debtor": 0.0, "expense": 40761.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 22287.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 22287.0, "balGov": 0.0, "note": ""}]}]}, {"id": "กองทุนอาหารกลางวันเพื่อเพิ่มผลผ", "name": "กองทุนอาหารกลางวันเพื่อเพิ่มผลผ", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินกองทุนอาหารกลางวันเพื่อเพิ่มผลผลิต", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 85807.14, "balGov": 0.0, "note": ""}, {"day": "30", "month": "ต.ค.", "year": "69", "docNo": "บร28ก53941/3", "desc": "รับเงินจาก น.ส.ชนาภา เพชรน้ำดี จากโครงการเกษตรเพื่ออาชีพ", "receipt": 4000.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 89807.14, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 89807.14, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 89807.14, "balGov": 0.0, "note": ""}]}]}, {"id": "ท้องถิ่น", "name": "ท้องถิ่น", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินอุดหนุนจากท้องถิ่น", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}]}, {"id": "เงินประกันสัญญา", "name": "เงินประกันสัญญา", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินประกันสัญญา", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 7760.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 7760.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 7760.0, "note": ""}]}]}, {"id": "นอกงบประมาณอื่นๆ", "name": "นอกงบประมาณอื่นๆ", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินนอกงบประมาณอื่น ๆ", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}]}, {"id": "เงินบำรุงลูกเสือ", "name": "เงินบำรุงลูกเสือ", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท เงินบำรุงลูกเสือ", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 1575.35, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 1575.35, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 1575.35, "balGov": 0.0, "note": ""}]}]}, {"id": "ภาษี ณ ที่จ่าย", "name": "ภาษี ณ ที่จ่าย", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท ภาษี ณ ที่จ่าย", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "ภ1/2570", "desc": "หักภาษี ณ ที่จ่ายค่าน้ำมันเชื้อเพลิง", "receipt": 37.38, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 37.38, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "สภ1/2570", "desc": "หักภาษี ณ ที่จ่ายค่าน้ำมันเชื้อเพลิง", "receipt": 0.0, "debtor": 0.0, "expense": 37.38, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "ภ2/2570", "desc": "หักภาษี ณ ที่จ่ายค่าจ้างแม่ครัว", "receipt": 27.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 27.0, "balGov": 0.0, "note": ""}, {"day": "9", "month": "ต.ค.", "year": "69", "docNo": "สภ2/2570", "desc": "หักภาษี ณ ที่จ่ายค่าจ้างแม่ครัว", "receipt": 0.0, "debtor": 0.0, "expense": 27.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "ภ3/2570", "desc": "หักภาษี ณ ที่จ่ายค่าน้ำมันเชื้อเพลิง", "receipt": 18.69, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 18.69, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "สภ3/2570", "desc": "หักภาษี ณ ที่จ่ายค่าน้ำมันเชื้อเพลิง", "receipt": 0.0, "debtor": 0.0, "expense": 18.69, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "ภ4/2570", "desc": "หักภาษี ณ ที่จ่ายค่าวัสดุ ก.จัดหาวัสดุสำนักงาน", "receipt": 149.53, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 149.53, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "สภ4/2570", "desc": "หักภาษี ณ ที่จ่ายค่าวัสดุ ก.จัดหาวัสดุสำนักงาน", "receipt": 0.0, "debtor": 0.0, "expense": 149.53, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "ภ5/2570", "desc": "หักภาษี ณ ที่จ่ายค่ากล้องรักษาความปลอดภัย ก.ซ่อมบำรุง", "receipt": 28.41, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 28.41, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "สภ5/2570", "desc": "หักภาษี ณ ที่จ่ายค่ากล้องรักษาความปลอดภัย ก.ซ่อมบำรุง", "receipt": 0.0, "debtor": 0.0, "expense": 28.41, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "ภ6/2570", "desc": "หักภาษี ณ ที่จ่ายค่าวัสดุ ก.พัฒนาแหล่งเรียนรู้", "receipt": 122.8, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 122.8, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "สภ6/2570", "desc": "หักภาษี ณ ที่จ่ายค่าวัสดุ ก.พัฒนาแหล่งเรียนรู้", "receipt": 0.0, "debtor": 0.0, "expense": 122.8, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "ภ7/2570", "desc": "หักภาษี ณ ที่จ่ายค่าจ้างแม่ครัว", "receipt": 63.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 63.0, "balGov": 0.0, "note": ""}, {"day": "30", "month": "พ.ย.", "year": "69", "docNo": "สภ7/2570", "desc": "หักภาษี ณ ที่จ่ายค่าจ้างแม่ครัว", "receipt": 0.0, "debtor": 0.0, "expense": 63.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}]}, {"id": "รายได้แผ่นดิน", "name": "รายได้แผ่นดิน", "group": "ทะเบียนคุมนอกงบประมาณ", "category": "ประเภท รายได้แผ่นดิน", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}]}, {"id": "รายได้การหาประโยชน์ในทรัพย์สิน", "name": "รายได้การหาประโยชน์ในทรัพย์สิน", "group": "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา", "category": "ประเภท เงินรายได้การหาประโยชน์ในทรัพย์สิน", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 3000.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 3000.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 3000.0, "balGov": 0.0, "note": ""}]}]}, {"id": "บริจาคไม่ระบุวัตถุประสงค์", "name": "บริจาคไม่ระบุวัตถุประสงค์", "group": "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา", "category": "ประเภท บริจาคไม่ระบุวัตถุประสงค์", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 20334.94, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 20334.94, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 20334.94, "balGov": 0.0, "note": ""}]}]}, {"id": "เงินกองทุนประชารัฐ", "name": "เงินกองทุนประชารัฐ", "group": "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา", "category": "ประเภท เงินกองทุนประชารัฐ", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 2296.97, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 2296.97, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 2296.97, "balGov": 0.0, "note": ""}]}]}, {"id": "เงินรายได้ค่าปรับจากการผิดสัญญา", "name": "เงินรายได้ค่าปรับจากการผิดสัญญา", "group": "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา", "category": "ประเภท เงินรายได้ค่าปรับจากการผิดสัญญา", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 8576.5, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 8576.5, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 8576.5, "balGov": 0.0, "note": ""}]}]}, {"id": "เงินบริจาคเพื่อศึกษา", "name": "เงินบริจาคเพื่อศึกษา", "group": "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา", "category": "ประเภท เงินบริจาคเพื่อการศึกษา", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}]}, {"id": "เงินบริจาคเพื่ออาหารกลางวัน", "name": "เงินบริจาคเพื่ออาหารกลางวัน", "group": "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา", "category": "ประเภท เงินบริจาคเพื่ออาหารกลางวัน", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}]}, {"id": "เงินบริจาคเพื่องานวันเด็ก", "name": "เงินบริจาคเพื่องานวันเด็ก", "group": "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา", "category": "ประเภท เงินบริจาคเพื่องานวันเด็ก", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}]}, {"id": "เงินบริจาคเพื่อทุนการศึกษา", "name": "เงินบริจาคเพื่อทุนการศึกษา", "group": "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา", "category": "ประเภท เงินบริจาคเพื่อทุนการศึกษา", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 0.0, "balGov": 0.0, "note": ""}]}]}, {"id": "เงินอื่นๆ", "name": "เงินอื่นๆ", "group": "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา", "category": "ประเภท เงินอื่นๆ", "blocks": [{"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "ก.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 17526.16, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "31", "month": "ต.ค.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 17526.16, "balGov": 0.0, "note": ""}]}, {"yearLabel": "พ.ศ.2569", "entries": [{"day": "30", "month": "พ.ย.", "year": "69", "docNo": "", "desc": "ยอดคงเหลือยกมา", "receipt": 0.0, "debtor": 0.0, "expense": 0.0, "payTotal": 0.0, "balCash": 0.0, "balBank": 17526.16, "balGov": 0.0, "note": ""}]}]}]}</script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "school_control_register_v1";
+      const rawText = document.getElementById("app-data").textContent;
+      const BASE_DATA = JSON.parse(rawText);
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function loadState() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && parsed.ledgers && parsed.dailyRows) return parsed;
+          }
+        } catch (e) { /* ignore storage errors */ }
+        return clone(BASE_DATA);
+      }
+
+      let state = loadState();
+      let activeView = "daily"; // "daily" or ledger.id
+      let selectedBlockIndex = "all";
+      let dailyAsOfDate = ""; // YYYY-MM-DD (Gregorian), empty = latest
+      let searchTerm = "";
+      let editingTx = null; // { ledgerId, blockIdx, entryIdx }
+      let confirmCallback = null;
+
+      function saveState(label) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          setStatus(label || "จัดเก็บบันทึกแล้ว");
+        } catch (e) {
+          setStatus("บันทึกในหน่วยความจำ (ไม่สามารถเขียน LocalStorage)");
+        }
+      }
+
+      function setStatus(text) {
+        const el = document.getElementById("save-status");
+        el.textContent = text;
+      }
+
+      function fmt(n) {
+        const val = Math.round((Number(n) || 0) * 100) / 100;
+        if (Math.abs(val) < 0.005) return "0.00";
+        return val.toLocaleString("th-TH", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function fmtCell(n) {
+        const val = Math.round((Number(n) || 0) * 100) / 100;
+        if (Math.abs(val) < 0.005) return '<span class="muted-zero">-</span>';
+        return fmt(val);
+      }
+
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      const THAI_SHORT_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+      const THAI_FULL_MONTHS = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน", "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+
+      function getBlockTitle(blk) {
+        if (!blk || !blk.entries || blk.entries.length === 0) {
+          return blk && blk.yearLabel ? blk.yearLabel : "เดือนบัญชี";
+        }
+        const first = blk.entries[0];
+        const mIdx = THAI_SHORT_MONTHS.indexOf((first.month || "").trim());
+        if (mIdx !== -1) {
+          const carriedMonthFull = THAI_FULL_MONTHS[mIdx];
+          const currentMonthFull = THAI_FULL_MONTHS[(mIdx + 1) % 12];
+          return `เดือน${currentMonthFull} (ยกมาจาก ${first.day} ${carriedMonthFull})`;
+        }
+        return `${blk.yearLabel} (ยกมาจาก ${first.day} ${first.month})`;
+      }
+
+      function getLedgerLatestBalance(ledger) {
+        if (!ledger || !ledger.blocks || ledger.blocks.length === 0) {
+          return { cash: 0, bank: 0, gov: 0, total: 0 };
+        }
+        const lastBlock = ledger.blocks[ledger.blocks.length - 1];
+        if (!lastBlock.entries || lastBlock.entries.length === 0) {
+          return { cash: 0, bank: 0, gov: 0, total: 0 };
+        }
+        const last = lastBlock.entries[lastBlock.entries.length - 1];
+        const cash = Number(last.balCash) || 0;
+        const bank = Number(last.balBank) || 0;
+        const gov = Number(last.balGov) || 0;
+        return { cash, bank, gov, total: Math.round((cash + bank + gov) * 100) / 100 };
+      }
+
+      const THAI_DAYS = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+
+      function entryToBeDateValue(entry) {
+        const d = parseInt(entry.day, 10) || 1;
+        const mIdx = THAI_SHORT_MONTHS.indexOf((entry.month || "").trim());
+        const m = mIdx !== -1 ? mIdx + 1 : 1;
+        let y = parseInt(entry.year, 10) || 69;
+        if (y < 100) y += 2500;
+        return y * 10000 + m * 100 + d;
+      }
+
+      function isoToBeDateValue(isoStr) {
+        if (!isoStr) return null;
+        const parts = isoStr.split("-");
+        if (parts.length !== 3) return null;
+        const beYear = parseInt(parts[0], 10) + 543;
+        const m = parseInt(parts[1], 10);
+        const d = parseInt(parts[2], 10);
+        return beYear * 10000 + m * 100 + d;
+      }
+
+      function formatThaiFullDate(isoStr) {
+        if (!isoStr) return state.reportDate;
+        const parts = isoStr.split("-");
+        if (parts.length !== 3) return state.reportDate;
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10) - 1;
+        const d = parseInt(parts[2], 10);
+        const dt = new Date(y, m, d);
+        const dayName = THAI_DAYS[dt.getDay()];
+        const monthName = THAI_FULL_MONTHS[m] || "";
+        return `วัน${dayName} ที่ ${d} ${monthName} พ.ศ. ${y + 543}`;
+      }
+
+      function getLedgerBalanceAsOf(ledger, isoStr) {
+        if (!isoStr) return getLedgerLatestBalance(ledger);
+        const targetVal = isoToBeDateValue(isoStr);
+        if (!targetVal) return getLedgerLatestBalance(ledger);
+        let matched = null;
+        if (ledger && ledger.blocks) {
+          ledger.blocks.forEach(blk => {
+            (blk.entries || []).forEach(entry => {
+              if (entryToBeDateValue(entry) <= targetVal) {
+                matched = entry;
+              }
+            });
+          });
+        }
+        if (!matched) return { cash: 0, bank: 0, gov: 0, total: 0 };
+        const cash = Number(matched.balCash) || 0;
+        const bank = Number(matched.balBank) || 0;
+        const gov = Number(matched.balGov) || 0;
+        return { cash, bank, gov, total: Math.round((cash + bank + gov) * 100) / 100 };
+      }
+
+      function recalcLedgerBlocks(ledger) {
+        let prevCash = 0, prevBank = 0, prevGov = 0;
+        ledger.blocks.forEach((blk, bIdx) => {
+          blk.entries.forEach((entry, eIdx) => {
+            if (eIdx === 0 && entry.desc.includes("ยอดคงเหลือยกมา")) {
+              if (bIdx > 0) {
+                entry.balCash = prevCash;
+                entry.balBank = prevBank;
+                entry.balGov = prevGov;
+              } else {
+                prevCash = Number(entry.balCash) || 0;
+                prevBank = Number(entry.balBank) || 0;
+                prevGov = Number(entry.balGov) || 0;
+              }
+            } else {
+              const r = Number(entry.receipt) || 0;
+              const d = Number(entry.debtor) || 0;
+              const ex = Number(entry.expense) || 0;
+              const pay = d + ex;
+              const net = r - pay;
+              const ch = entry.channel || (prevGov > 0 && prevBank === 0 ? "gov" : "bank");
+              if (ch === "cash") prevCash = Math.round((prevCash + net) * 100) / 100;
+              else if (ch === "gov") prevGov = Math.round((prevGov + net) * 100) / 100;
+              else prevBank = Math.round((prevBank + net) * 100) / 100;
+
+              entry.balCash = prevCash;
+              entry.balBank = prevBank;
+              entry.balGov = prevGov;
+            }
+            prevCash = Number(entry.balCash) || 0;
+            prevBank = Number(entry.balBank) || 0;
+            prevGov = Number(entry.balGov) || 0;
+          });
+        });
+      }
+
+      // Sync daily report rows from matching ledgers when user updates a ledger
+      const LEDGER_TO_DAILY_MAP = {
+        "ค่าใช้จ่ายรายหัว": "เงินอุดหนุนค่าใช้จ่ายรายหัว",
+        "ปัจจัยพื้นฐาน(เขตพื้นที่)": "เงินอุดหนุนปัจจัยพื้นฐาน",
+        "ปัจจัยพื้นฐาน(กสศ.)": "เงินอุดหนุนปัจจัยพื้นฐาน ยากจนแบบมีเงื่อนไข (กสศ.)",
+        "อาหารกลางวัน": "เงินอุดหนุนอาหารกลางวัน",
+        "กองทุนอาหารกลางวันเพื่อเพิ่มผลผ": "เงินกองทุนอาหารกลางวันเพื่อเพิ่มผลผลิตโครงการ",
+        "ท้องถิ่น": "เงินอุดหนุนจากท้องถิ่น",
+        "เงินประกันสัญญา": "เงินประกันสัญญา",
+        "นอกงบประมาณอื่นๆ": "เงินนอกงบประมาณอื่นๆ",
+        "ค่าหนังสือ": "เงินค่าหนังสือเรียนตามนโยบายเรียนฟรี 15 ปี",
+        "เครื่องแบบนักเรียน": "เงินค่าเครื่องแบบนักเรียนตามนโยบายเรียนฟรี 15 ปี",
+        "ค่าอุปกรณ์": "เงินอุปกรณ์การเรียนตามนโยบายเรียนฟรี 15 ปี",
+        "พัฒนาผู้เรียน": "เงินค่ากิจกรรมพัฒนาผู้เรียนตามนโยบายเรียนฟรี 15 ปี",
+        "เงินบำรุงลูกเสือ": "เงินบำรุงลูกเสือ เนตรนารี ยุวกาชาด",
+        "รายได้การหาประโยชน์ในทรัพย์สิน": "รายได้การหาประโยชน์ในทรัพย์สิน",
+        "บริจาคไม่ระบุวัตถุประสงค์": "เงินบริจาคไม่ระบุวัตถุประสงค์",
+        "เงินกองทุนประชารัฐ": "เงินกองทุนประชารัฐ",
+        "เงินรายได้ค่าปรับจากการผิดสัญญา": "เงินรายได้ค่าปรับจากการผิดสัญญา",
+        "เงินบริจาคเพื่องานวันเด็ก": "เงินบริจาคเพื่องานวันเด็ก",
+        "เงินอื่นๆ": "เงินอื่น ๆ"
+      };
+
+      function syncDailyFromLedgers(asOfIso) {
+        const targetDate = asOfIso !== undefined ? asOfIso : dailyAsOfDate;
+        const ledgerMap = {};
+        state.ledgers.forEach(l => {
+          ledgerMap[l.id] = targetDate ? getLedgerBalanceAsOf(l, targetDate) : getLedgerLatestBalance(l);
+        });
+        state.dailyRows.forEach(row => {
+          const matchedLedgerId = row.ledgerId || Object.keys(LEDGER_TO_DAILY_MAP).find(k => LEDGER_TO_DAILY_MAP[k] === row.name);
+          if (matchedLedgerId && ledgerMap[matchedLedgerId]) {
+            const b = ledgerMap[matchedLedgerId];
+            row.cash = b.cash;
+            row.bank = b.bank;
+            row.gov = b.gov;
+            row.total = b.total;
+          }
+        });
+        // Recompute bankChecks by accountNo
+        const accSums = {};
+        state.dailyRows.forEach(r => {
+          if (r.accountNo) {
+            accSums[r.accountNo] = Math.round(((accSums[r.accountNo] || 0) + (Number(r.bank) || 0)) * 100) / 100;
+          }
+        });
+        state.bankChecks.forEach(bc => {
+          bc.amount = accSums[bc.accountNo] !== undefined ? accSums[bc.accountNo] : 0;
+        });
+      }
+
+      function renderNav() {
+        const nav = document.getElementById("nav-list");
+        const q = searchTerm.trim().toLowerCase();
+        const dailyTotal = state.dailyRows.reduce((s, r) => s + (Number(r.total) || 0), 0);
+
+        let html = `
+          <div class="nav-group-label">รายงานหลัก</div>
+          <button type="button" class="nav-item ${activeView === "daily" ? "active" : ""}" data-view="daily">
+            <span>รายงานเงินคงเหลือประจำวัน</span>
+            <span class="nav-item-bal">${fmt(dailyTotal)}</span>
+          </button>
+        `;
+
+        const nonBudget = state.ledgers.filter(l => !l.group.includes("รายได้สถานศึกษา"));
+        const revenue = state.ledgers.filter(l => l.group.includes("รายได้สถานศึกษา"));
+
+        const filterFn = l => !q || l.name.toLowerCase().includes(q) || l.category.toLowerCase().includes(q);
+
+        const nbFiltered = nonBudget.filter(filterFn);
+        if (nbFiltered.length > 0) {
+          html += `<div class="nav-group-label">ทะเบียนคุมนอกงบประมาณ (${nbFiltered.length})</div>`;
+          nbFiltered.forEach(l => {
+            const bal = getLedgerLatestBalance(l);
+            html += `
+              <button type="button" class="nav-item ${activeView === l.id ? "active" : ""}" data-view="${esc(l.id)}">
+                <span>${esc(l.name)}</span>
+                <span class="nav-item-bal">${fmt(bal.total)}</span>
+              </button>
+            `;
+          });
+        }
+
+        const revFiltered = revenue.filter(filterFn);
+        if (revFiltered.length > 0) {
+          html += `<div class="nav-group-label">เงินรายได้สถานศึกษา (${revFiltered.length})</div>`;
+          revFiltered.forEach(l => {
+            const bal = getLedgerLatestBalance(l);
+            html += `
+              <button type="button" class="nav-item ${activeView === l.id ? "active" : ""}" data-view="${esc(l.id)}">
+                <span>${esc(l.name)}</span>
+                <span class="nav-item-bal">${fmt(bal.total)}</span>
+              </button>
+            `;
+          });
+        }
+
+        if (nbFiltered.length === 0 && revFiltered.length === 0) {
+          html += `<div class="empty-state" style="padding:20px 10px; font-size:13px;">ไม่พบทะเบียนคุมที่ค้นหา</div>`;
+        }
+
+        nav.innerHTML = html;
+        nav.querySelectorAll(".nav-item").forEach(btn => {
+          btn.addEventListener("click", () => {
+            activeView = btn.dataset.view;
+            selectedBlockIndex = "all";
+            renderAll();
+          });
+        });
+      }
+
+      function renderToolbar() {
+        const titleEl = document.getElementById("active-view-title");
+        const periodSelect = document.getElementById("period-filter");
+        const actionsEl = document.getElementById("view-actions");
+
+        if (activeView === "daily") {
+          titleEl.textContent = "รายงานเงินคงเหลือประจำวัน";
+          periodSelect.style.display = "none";
+          actionsEl.innerHTML = `
+            <label for="daily-as-of-date" style="font-size:13px; font-weight:600; color:var(--muted);">ณ วันที่:</label>
+            <input type="date" id="daily-as-of-date" class="filter-select" value="${esc(dailyAsOfDate)}" aria-label="เลือกวันที่รายงานคงเหลือประจำวัน">
+            <button type="button" class="btn btn-secondary" id="btn-daily-latest">ยอดล่าสุด</button>
+            <button type="button" class="btn btn-secondary" id="btn-sync-daily">คำนวณยอดจากทะเบียนคุม</button>
+          `;
+          document.getElementById("daily-as-of-date").addEventListener("change", e => {
+            dailyAsOfDate = e.target.value;
+            if (dailyAsOfDate) {
+              state.reportDate = formatThaiFullDate(dailyAsOfDate);
+            }
+            syncDailyFromLedgers(dailyAsOfDate);
+            setStatus(dailyAsOfDate ? `แสดงยอด ณ ${state.reportDate}` : "แสดงยอดล่าสุดทั้งหมด");
+            renderAll();
+          });
+          document.getElementById("btn-daily-latest").addEventListener("click", () => {
+            dailyAsOfDate = "";
+            syncDailyFromLedgers("");
+            saveState("อัปเดตเป็นยอดล่าสุดทั้งหมดแล้ว");
+            renderAll();
+          });
+          document.getElementById("btn-sync-daily").addEventListener("click", () => {
+            syncDailyFromLedgers(dailyAsOfDate);
+            saveState("อัปเดตยอดรายงานคงเหลือแล้ว");
+            renderAll();
+          });
+        } else {
+          const ledger = state.ledgers.find(l => l.id === activeView);
+          titleEl.textContent = ledger ? `${ledger.group} — ${ledger.name}` : "ทะเบียนคุม";
+          periodSelect.style.display = "inline-block";
+          let opts = `<option value="all">แสดงทุกเดือน (${ledger.blocks.length} เดือน)</option>`;
+          ledger.blocks.forEach((blk, idx) => {
+            const label = getBlockTitle(blk);
+            opts += `<option value="${idx}" ${String(selectedBlockIndex) === String(idx) ? "selected" : ""}>${esc(label)}</option>`;
+          });
+          periodSelect.innerHTML = opts;
+
+          actionsEl.innerHTML = `
+            <button type="button" class="btn btn-secondary" id="btn-add-period">+ เปิดเดือนใหม่</button>
+            <button type="button" class="btn btn-primary" id="btn-add-tx">+ บันทึกรายการรับ-จ่าย</button>
+            <button type="button" class="btn btn-danger" id="btn-delete-ledger">ลบทะเบียนนี้</button>
+          `;
+          document.getElementById("btn-add-tx").addEventListener("click", () => openTxModal(ledger.id));
+          document.getElementById("btn-add-period").addEventListener("click", () => openPeriodModal(ledger.id));
+          document.getElementById("btn-delete-ledger").addEventListener("click", () => deleteLedger(ledger.id));
+        }
+      }
+
+      function renderDailyReport() {
+        const paper = document.getElementById("paper-content");
+        const sumCash = state.dailyRows.reduce((s, r) => s + (Number(r.cash) || 0), 0);
+        const sumBank = state.dailyRows.reduce((s, r) => s + (Number(r.bank) || 0), 0);
+        const sumGov = state.dailyRows.reduce((s, r) => s + (Number(r.gov) || 0), 0);
+        const sumTotal = state.dailyRows.reduce((s, r) => s + (Number(r.total) || 0), 0);
+        const bankCheckTotal = state.bankChecks.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+
+        let insertedRevHeader = false;
+        let rowsHtml = "";
+        state.dailyRows.forEach(r => {
+          if (r.isSub && !insertedRevHeader) {
+            insertedRevHeader = true;
+            rowsHtml += `<tr class="group-row"><td colspan="6">เงินรายได้สถานศึกษา</td></tr>`;
+          }
+          rowsHtml += `
+            <tr class="${r.isSub ? "sub-row" : ""}">
+              <td>${esc(r.name)}</td>
+              <td class="num">${fmtCell(r.cash)}</td>
+              <td class="num">${fmtCell(r.bank)}</td>
+              <td class="num">${fmtCell(r.gov)}</td>
+              <td class="num"><strong>${fmt(r.total)}</strong></td>
+              <td class="center">${esc(r.accountNo) || "-"}</td>
+            </tr>
+          `;
+        });
+
+        let bankRowsHtml = state.bankChecks.map(b => `
+          <tr>
+            <td class="center">${esc(b.accountNo)}</td>
+            <td>${esc(b.accountName)}</td>
+            <td class="num"><strong>${fmt(b.amount)}</strong></td>
+          </tr>
+        `).join("");
+
+        paper.innerHTML = `
+          <div class="doc-header">
+            <h2>${esc(state.schoolName)}</h2>
+            <p><strong>รายงานเงินคงเหลือประจำวัน</strong></p>
+            <p>ประจำ ${esc(state.reportDate)}</p>
+          </div>
+
+          <div class="daily-grid">
+            <div class="table-wrap">
+              <table class="gov-table">
+                <thead>
+                  <tr>
+                    <th style="min-width:260px;">รายการ</th>
+                    <th style="width:110px;">เงินสด</th>
+                    <th style="width:130px;">เงินฝากธนาคาร</th>
+                    <th style="width:140px;">เงินฝาก<br>ส่วนราชการผู้เบิก</th>
+                    <th style="width:130px;">รวม</th>
+                    <th style="width:130px;">เลขที่บัญชี</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                  <tr class="total-row">
+                    <td class="center">รวมทั้งสิ้น</td>
+                    <td class="num">${fmt(sumCash)}</td>
+                    <td class="num">${fmt(sumBank)}</td>
+                    <td class="num">${fmt(sumGov)}</td>
+                    <td class="num">${fmt(sumTotal)}</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="bank-box">
+              <h3>ตรวจสอบบัญชีธนาคาร</h3>
+              <div class="table-wrap" style="margin-bottom:0;">
+                <table class="gov-table">
+                  <thead>
+                    <tr>
+                      <th style="width:160px;">เลขบัญชี</th>
+                      <th>ชื่อบัญชี</th>
+                      <th style="width:160px;">ยอดเงิน (บาท)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${bankRowsHtml}
+                    <tr class="total-row">
+                      <td colspan="2" class="center">รวมยอดเงินฝากธนาคาร</td>
+                      <td class="num">${fmt(bankCheckTotal)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="sig-section">
+            <div class="sig-box">
+              <div class="sig-line">ลงชื่อ ............................................... ผู้จัดทำรายงาน</div>
+              <div>(${esc(state.preparerName)})</div>
+              <div>${esc(state.preparerRole)}</div>
+            </div>
+            <div class="sig-box">
+              <div class="sig-line">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
+              <div>(${esc(state.directorName)})</div>
+              <div style="white-space:pre-line;">${esc(state.directorRole)}</div>
+            </div>
+          </div>
+
+          <div class="committee-box">
+            <div>คณะกรรมการเก็บรักษาเงินได้ตรวจนับเงินสดคงเหลือประจำวัน และเอกสารแทนตัวเงินถูกต้องตามรายการข้างต้น และได้นำเงินสดเอกสารตัวแทนเงิน เก็บรักษาไว้ในตู้นิรภัยเป็นที่เรียบร้อยแล้ว</div>
+            <div class="committee-sigs">
+              <div>...............................................<br>กรรมการ</div>
+              <div>...............................................<br>กรรมการ</div>
+              <div>...............................................<br>กรรมการ</div>
+            </div>
+            <div style="margin-top:24px;">
+              <div>ข้าพเจ้า/ ผู้ได้รับมอบหมาย ได้รับเงินสดและเอกสารแทนตัวเงินตามรายการข้างต้นแล้วเมื่อ ...............................................</div>
+              <div class="sig-section" style="margin-top:16px;">
+                <div class="sig-box">ลงชื่อ ............................................... ผู้รับเงิน</div>
+                <div class="sig-box">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderLedger() {
+        const paper = document.getElementById("paper-content");
+        const ledger = state.ledgers.find(l => l.id === activeView);
+        if (!ledger) return;
+
+        const blocksToRender = selectedBlockIndex === "all"
+          ? ledger.blocks.map((blk, idx) => ({ blk, idx }))
+          : [{ blk: ledger.blocks[Number(selectedBlockIndex)], idx: Number(selectedBlockIndex) }];
+
+        let blocksHtml = blocksToRender.map(({ blk, idx }) => {
+          if (!blk) return "";
+          let sumReceipt = 0, sumDebtor = 0, sumExpense = 0;
+          blk.entries.forEach(e => {
+            sumReceipt += Number(e.receipt) || 0;
+            sumDebtor += Number(e.debtor) || 0;
+            sumExpense += Number(e.expense) || 0;
+          });
+          const lastEntry = blk.entries[blk.entries.length - 1] || { balCash: 0, balBank: 0, balGov: 0 };
+
+          const rows = blk.entries.map((e, eIdx) => {
+            const isCarried = e.desc.includes("ยอดคงเหลือยกมา");
+            const payTotal = (Number(e.debtor) || 0) + (Number(e.expense) || 0);
+            return `
+              <tr>
+                <td class="center">${esc(e.day)}</td>
+                <td class="center">${esc(e.month)}</td>
+                <td class="center">${esc(e.year)}</td>
+                <td class="center">${esc(e.docNo)}</td>
+                <td>${esc(e.desc)}</td>
+                <td class="num">${isCarried ? "" : fmtCell(e.receipt)}</td>
+                <td class="num">${isCarried ? "" : fmtCell(e.debtor)}</td>
+                <td class="num">${isCarried ? "" : fmtCell(e.expense)}</td>
+                <td class="num">${isCarried ? "" : fmtCell(payTotal)}</td>
+                <td class="num">${fmtCell(e.balCash)}</td>
+                <td class="num">${fmt(e.balBank)}</td>
+                <td class="num">${fmtCell(e.balGov)}</td>
+                <td>${esc(e.note)}</td>
+                <td class="center no-print" style="white-space:nowrap;">
+                  <button type="button" class="btn btn-secondary btn-sm btn-edit-tx" data-block="${idx}" data-entry="${eIdx}">แก้</button>
+                  ${isCarried ? "" : `<button type="button" class="btn btn-danger btn-sm btn-del-tx" data-block="${idx}" data-entry="${eIdx}">ลบ</button>`}
+                </td>
+              </tr>
+            `;
+          }).join("");
+
+          return `
+            <div class="block-card">
+              <div class="doc-header">
+                <h2>${esc(ledger.group)}</h2>
+                <p><strong>${esc(ledger.category)}</strong> — ${esc(state.schoolName)}</p>
+              </div>
+              <div class="block-meta">
+                <span>${esc(getBlockTitle(blk))}</span>
+              </div>
+              <div class="table-wrap">
+                <table class="gov-table">
+                  <thead>
+                    <tr>
+                      <th colspan="3">${esc(blk.yearLabel)}</th>
+                      <th rowspan="2" style="width:110px;">ที่เอกสาร</th>
+                      <th rowspan="2" style="min-width:210px;">รายการ</th>
+                      <th rowspan="2" style="width:95px;">รับ</th>
+                      <th colspan="3">จ่าย</th>
+                      <th colspan="3">คงเหลือ</th>
+                      <th rowspan="2" style="width:100px;">หมายเหตุ</th>
+                      <th rowspan="2" class="no-print" style="width:95px;">จัดการ</th>
+                    </tr>
+                    <tr>
+                      <th style="width:40px;">วัน</th>
+                      <th style="width:52px;">เดือน</th>
+                      <th style="width:40px;">ปี</th>
+                      <th style="width:85px;">ลูกหนี้</th>
+                      <th style="width:95px;">ค่าใช้จ่าย</th>
+                      <th style="width:95px;">รวม</th>
+                      <th style="width:85px;">เงินสด</th>
+                      <th style="width:105px;">เงินฝากธนาคาร</th>
+                      <th style="width:95px;">เงินฝากส่วนราชการฯ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${rows || `<tr><td colspan="14" class="empty-state">ยังไม่มีรายการในเดือนนี้</td></tr>`}
+                    <tr class="total-row">
+                      <td colspan="5" class="center">รวมทั้งสิ้น</td>
+                      <td class="num">${fmt(sumReceipt)}</td>
+                      <td class="num">${fmt(sumDebtor)}</td>
+                      <td class="num">${fmt(sumExpense)}</td>
+                      <td class="num">${fmt(sumDebtor + sumExpense)}</td>
+                      <td class="num">${fmt(lastEntry.balCash)}</td>
+                      <td class="num">${fmt(lastEntry.balBank)}</td>
+                      <td class="num">${fmt(lastEntry.balGov)}</td>
+                      <td></td>
+                      <td class="no-print"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        paper.innerHTML = blocksHtml || `<div class="empty-state">ไม่พบข้อมูลทะเบียนคุม</div>`;
+
+        paper.querySelectorAll(".btn-edit-tx").forEach(btn => {
+          btn.addEventListener("click", () => {
+            openTxModal(ledger.id, Number(btn.dataset.block), Number(btn.dataset.entry));
+          });
+        });
+        paper.querySelectorAll(".btn-del-tx").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const bIdx = Number(btn.dataset.block);
+            const eIdx = Number(btn.dataset.entry);
+            const item = ledger.blocks[bIdx].entries[eIdx];
+            openConfirm(`ต้องการลบรายการ "${item.desc}" ใช่หรือไม่?`, () => {
+              ledger.blocks[bIdx].entries.splice(eIdx, 1);
+              recalcLedgerBlocks(ledger);
+              syncDailyFromLedgers();
+              saveState("ลบรายการและคำนวณยอดใหม่แล้ว");
+              renderAll();
+            });
+          });
+        });
+      }
+
+      function renderAll() {
+        document.getElementById("topbar-school").textContent = `ระบบทะเบียนคุมสถานศึกษา — ${state.schoolName}`;
+        renderNav();
+        renderToolbar();
+        if (activeView === "daily") renderDailyReport();
+        else renderLedger();
+      }
+
+      // Modal Helpers
+      function openTxModal(ledgerId, blockIdx = null, entryIdx = null) {
+        const ledger = state.ledgers.find(l => l.id === ledgerId);
+        if (!ledger) return;
+        const blockSelect = document.getElementById("tx-block");
+        blockSelect.innerHTML = ledger.blocks.map((b, i) => {
+          return `<option value="${i}">${esc(getBlockTitle(b))}</option>`;
+        }).join("");
+
+        document.getElementById("tx-form-error").style.display = "none";
+
+        if (blockIdx !== null && entryIdx !== null) {
+          editingTx = { ledgerId, blockIdx, entryIdx };
+          const e = ledger.blocks[blockIdx].entries[entryIdx];
+          document.getElementById("tx-modal-title").textContent = "แก้ไขรายการ";
+          blockSelect.value = String(blockIdx);
+          blockSelect.disabled = true;
+          document.getElementById("tx-day").value = e.day;
+          document.getElementById("tx-month").value = e.month;
+          document.getElementById("tx-year").value = e.year;
+          document.getElementById("tx-doc").value = e.docNo;
+          document.getElementById("tx-desc").value = e.desc;
+          document.getElementById("tx-receipt").value = e.receipt || 0;
+          document.getElementById("tx-debtor").value = e.debtor || 0;
+          document.getElementById("tx-expense").value = e.expense || 0;
+          document.getElementById("tx-note").value = e.note || "";
+          document.getElementById("tx-channel").value = e.channel || "bank";
+        } else {
+          editingTx = { ledgerId, blockIdx: null, entryIdx: null };
+          document.getElementById("tx-modal-title").textContent = `บันทึกรายการใหม่ (${ledger.name})`;
+          const defaultBlock = selectedBlockIndex === "all" ? ledger.blocks.length - 1 : Number(selectedBlockIndex);
+          blockSelect.value = String(Math.max(0, defaultBlock));
+          blockSelect.disabled = false;
+          document.getElementById("tx-day").value = "";
+          document.getElementById("tx-month").value = "ธ.ค.";
+          document.getElementById("tx-year").value = "69";
+          document.getElementById("tx-doc").value = "";
+          document.getElementById("tx-desc").value = "";
+          document.getElementById("tx-receipt").value = "0";
+          document.getElementById("tx-debtor").value = "0";
+          document.getElementById("tx-expense").value = "0";
+          document.getElementById("tx-note").value = "";
+          document.getElementById("tx-channel").value = "bank";
+        }
+        document.getElementById("tx-modal-backdrop").classList.add("open");
+      }
+
+      function closeTxModal() {
+        document.getElementById("tx-modal-backdrop").classList.remove("open");
+      }
+
+      document.getElementById("tx-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const ledger = state.ledgers.find(l => l.id === editingTx.ledgerId);
+        const bIdx = Number(document.getElementById("tx-block").value);
+        const receipt = parseFloat(document.getElementById("tx-receipt").value) || 0;
+        const debtor = parseFloat(document.getElementById("tx-debtor").value) || 0;
+        const expense = parseFloat(document.getElementById("tx-expense").value) || 0;
+        const desc = document.getElementById("tx-desc").value.trim();
+
+        const errEl = document.getElementById("tx-form-error");
+        if (!desc) {
+          errEl.textContent = "กรุณาระบุรายการ";
+          errEl.style.display = "block";
+          return;
+        }
+
+        const payload = {
+          day: document.getElementById("tx-day").value.trim(),
+          month: document.getElementById("tx-month").value.trim(),
+          year: document.getElementById("tx-year").value.trim(),
+          docNo: document.getElementById("tx-doc").value.trim(),
+          desc,
+          receipt,
+          debtor,
+          expense,
+          payTotal: debtor + expense,
+          balCash: 0,
+          balBank: 0,
+          balGov: 0,
+          note: document.getElementById("tx-note").value.trim(),
+          channel: document.getElementById("tx-channel").value
+        };
+
+        if (editingTx.entryIdx !== null) {
+          const existing = ledger.blocks[editingTx.blockIdx].entries[editingTx.entryIdx];
+          if (existing.desc.includes("ยอดคงเหลือยกมา")) {
+            payload.balCash = existing.balCash;
+            payload.balBank = existing.balBank;
+            payload.balGov = existing.balGov;
+          }
+          ledger.blocks[editingTx.blockIdx].entries[editingTx.entryIdx] = payload;
+        } else {
+          ledger.blocks[bIdx].entries.push(payload);
+        }
+
+        recalcLedgerBlocks(ledger);
+        syncDailyFromLedgers();
+        saveState("บันทึกรายการแล้ว");
+        closeTxModal();
+        renderAll();
+      });
+
+      document.getElementById("tx-modal-close").addEventListener("click", closeTxModal);
+      document.getElementById("tx-cancel").addEventListener("click", closeTxModal);
+
+      // Period Modal
+      function openPeriodModal(ledgerId) {
+        document.getElementById("period-form").dataset.ledgerId = ledgerId;
+        document.getElementById("period-day").value = "31";
+        document.getElementById("period-month").value = "ธ.ค.";
+        document.getElementById("period-year").value = "69";
+        document.getElementById("period-modal-backdrop").classList.add("open");
+      }
+      function closePeriodModal() {
+        document.getElementById("period-modal-backdrop").classList.remove("open");
+      }
+      document.getElementById("period-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const ledgerId = e.target.dataset.ledgerId;
+        const ledger = state.ledgers.find(l => l.id === ledgerId);
+        const bal = getLedgerLatestBalance(ledger);
+        ledger.blocks.push({
+          yearLabel: document.getElementById("period-year-label").value.trim(),
+          entries: [{
+            day: document.getElementById("period-day").value.trim(),
+            month: document.getElementById("period-month").value.trim(),
+            year: document.getElementById("period-year").value.trim(),
+            docNo: "",
+            desc: "ยอดคงเหลือยกมา",
+            receipt: 0, debtor: 0, expense: 0, payTotal: 0,
+            balCash: bal.cash, balBank: bal.bank, balGov: bal.gov,
+            note: ""
+          }]
+        });
+        selectedBlockIndex = String(ledger.blocks.length - 1);
+        saveState("เปิดงวดบัญชีใหม่แล้ว");
+        closePeriodModal();
+        renderAll();
+      });
+      document.getElementById("period-modal-close").addEventListener("click", closePeriodModal);
+      document.getElementById("period-cancel").addEventListener("click", closePeriodModal);
+
+      // Settings Modal
+      function openSettingsModal() {
+        document.getElementById("set-school").value = state.schoolName;
+        document.getElementById("set-date").value = state.reportDate;
+        document.getElementById("set-prep-name").value = state.preparerName;
+        document.getElementById("set-prep-role").value = state.preparerRole;
+        document.getElementById("set-dir-name").value = state.directorName;
+        document.getElementById("set-dir-role").value = state.directorRole;
+        document.getElementById("settings-modal-backdrop").classList.add("open");
+      }
+      function closeSettingsModal() {
+        document.getElementById("settings-modal-backdrop").classList.remove("open");
+      }
+      document.getElementById("settings-form").addEventListener("submit", e => {
+        e.preventDefault();
+        state.schoolName = document.getElementById("set-school").value.trim();
+        state.reportDate = document.getElementById("set-date").value.trim();
+        state.preparerName = document.getElementById("set-prep-name").value.trim();
+        state.preparerRole = document.getElementById("set-prep-role").value.trim();
+        state.directorName = document.getElementById("set-dir-name").value.trim();
+        state.directorRole = document.getElementById("set-dir-role").value.trim();
+        saveState("บันทึกการตั้งค่าแล้ว");
+        closeSettingsModal();
+        renderAll();
+      });
+      document.getElementById("btn-school-settings").addEventListener("click", openSettingsModal);
+      document.getElementById("settings-modal-close").addEventListener("click", closeSettingsModal);
+      document.getElementById("settings-cancel").addEventListener("click", closeSettingsModal);
+
+      // Confirm Modal
+      function openConfirm(msg, onYes) {
+        document.getElementById("confirm-message").textContent = msg;
+        confirmCallback = onYes;
+        document.getElementById("confirm-modal-backdrop").classList.add("open");
+      }
+      function closeConfirm() {
+        document.getElementById("confirm-modal-backdrop").classList.remove("open");
+        confirmCallback = null;
+      }
+      document.getElementById("confirm-no").addEventListener("click", closeConfirm);
+      document.getElementById("confirm-yes").addEventListener("click", () => {
+        if (confirmCallback) confirmCallback();
+        closeConfirm();
+      });
+
+      // Global Controls
+      document.getElementById("nav-search").addEventListener("input", e => {
+        searchTerm = e.target.value;
+        renderNav();
+      });
+      document.getElementById("period-filter").addEventListener("change", e => {
+        selectedBlockIndex = e.target.value;
+        renderLedger();
+      });
+      document.getElementById("btn-save-now").addEventListener("click", () => saveState("จัดเก็บบันทึกข้อมูลเรียบร้อย"));
+      document.getElementById("btn-print").addEventListener("click", () => window.print());
+
+      // Export Excel (.xlsx)
+      function exportToExcel() {
+        if (typeof XLSX === "undefined") {
+          setStatus("ไม่สามารถโหลดไลบรารี Excel ได้ กรุณาตรวจสอบอินเทอร์เน็ต");
+          return;
+        }
+        const wb = XLSX.utils.book_new();
+
+        // 1. Daily Report Sheet
+        const dailyAoa = [
+          [state.schoolName],
+          ["รายงานเงินคงเหลือประจำวัน"],
+          [`ประจำ ${state.reportDate}`],
+          ["รายการ", "เงินสด", "เงินฝากธนาคาร", "เงินฝากส่วนราชการผู้เบิก", "รวม", "", "", "เลขที่บัญชี"],
+          []
+        ];
+        let insertedRev = false;
+        let sumC = 0, sumB = 0, sumG = 0, sumT = 0;
+        state.dailyRows.forEach(r => {
+          if (r.isSub && !insertedRev) {
+            insertedRev = true;
+            dailyAoa.push(["เงินรายได้สถานศึกษา"]);
+          }
+          const c = Number(r.cash) || 0;
+          const b = Number(r.bank) || 0;
+          const g = Number(r.gov) || 0;
+          const t = Number(r.total) || 0;
+          sumC += c; sumB += b; sumG += g; sumT += t;
+          dailyAoa.push([r.isSub ? `         ${r.name}` : r.name, c, b, g, t, "", "", r.accountNo || ""]);
+        });
+        dailyAoa.push(["รวม", Math.round(sumC * 100) / 100, Math.round(sumB * 100) / 100, Math.round(sumG * 100) / 100, Math.round(sumT * 100) / 100]);
+
+        // Place bankChecks at columns L-N (indices 11-13) starting at row 6 (index 5)
+        if (!dailyAoa[5]) dailyAoa[5] = [];
+        dailyAoa[5][11] = "ตรวจสอบบัญชีธนาคาร";
+        if (!dailyAoa[6]) dailyAoa[6] = [];
+        dailyAoa[6][11] = "เลขบัญชี";
+        dailyAoa[6][12] = "ยอดเงิน";
+        dailyAoa[6][13] = "ชื่อบัญชี";
+        state.bankChecks.forEach((bc, idx) => {
+          const rowIdx = 7 + idx;
+          while (dailyAoa.length <= rowIdx) dailyAoa.push([]);
+          dailyAoa[rowIdx][11] = bc.accountNo;
+          dailyAoa[rowIdx][12] = Number(bc.amount) || 0;
+          dailyAoa[rowIdx][13] = bc.accountName;
+        });
+
+        dailyAoa.push([]);
+        dailyAoa.push(["", "ลงชื่อ", "", "ผู้จัดทำรายงาน"]);
+        dailyAoa.push(["", `(${state.preparerName})`]);
+        dailyAoa.push(["", state.preparerRole]);
+        dailyAoa.push([]);
+        dailyAoa.push(["", "ลงชื่อ", "", "หัวหน้าหน่วยงานย่อย"]);
+        dailyAoa.push(["", `(${state.directorName})`]);
+        dailyAoa.push(["", state.directorRole]);
+
+        const wsDaily = XLSX.utils.aoa_to_sheet(dailyAoa);
+        XLSX.utils.book_append_sheet(wb, wsDaily, "รายงานคงเหลือประจำวัน");
+
+        // 2. Ledger Sheets
+        const usedSheetNames = new Set(["รายงานคงเหลือประจำวัน"]);
+        state.ledgers.forEach(l => {
+          let sname = l.name.replace(/[\\/*?:[\]]/g, "_").slice(0, 31) || "Ledger";
+          let counter = 1;
+          while (usedSheetNames.has(sname)) {
+            sname = l.name.slice(0, 28) + "_" + counter++;
+          }
+          usedSheetNames.add(sname);
+
+          const aoa = [];
+          l.blocks.forEach(blk => {
+            aoa.push([l.group]);
+            aoa.push([l.category]);
+            aoa.push([]);
+            aoa.push([blk.yearLabel, "", "", "ที่เอกสาร", "รายการ", "รับ", "จ่าย", "", "", "คงเหลือ", "", "", "หมายเหตุ"]);
+            aoa.push(["วัน", "เดือน", "ปี", "", "", "", "ลูกหนี้", "ค่าใช้จ่าย", "รวม", "เงินสด", "เงินฝากธนาคาร", "เงินฝากส่วนราชการผู้เบิก", ""]);
+            let sRec = 0, sDeb = 0, sExp = 0;
+            let lastB = { balCash: 0, balBank: 0, balGov: 0 };
+            blk.entries.forEach(e => {
+              const rec = Number(e.receipt) || 0;
+              const deb = Number(e.debtor) || 0;
+              const exp = Number(e.expense) || 0;
+              const pay = deb + exp;
+              sRec += rec; sDeb += deb; sExp += exp;
+              lastB = e;
+              const isCarried = e.desc.includes("ยอดคงเหลือยกมา");
+              aoa.push([
+                e.day, e.month, e.year, e.docNo, e.desc,
+                isCarried ? "" : (rec || ""),
+                isCarried ? "" : (deb || ""),
+                isCarried ? "" : (exp || ""),
+                isCarried ? "" : (pay || ""),
+                Number(e.balCash) || 0,
+                Number(e.balBank) || 0,
+                Number(e.balGov) || 0,
+                e.note || ""
+              ]);
+            });
+            aoa.push([
+              "รวมทั้งสิ้น", "", "", "", "",
+              Math.round(sRec * 100) / 100,
+              Math.round(sDeb * 100) / 100,
+              Math.round(sExp * 100) / 100,
+              Math.round((sDeb + sExp) * 100) / 100,
+              Number(lastB.balCash) || 0,
+              Number(lastB.balBank) || 0,
+              Number(lastB.balGov) || 0,
+              ""
+            ]);
+          });
+          const ws = XLSX.utils.aoa_to_sheet(aoa);
+          XLSX.utils.book_append_sheet(wb, ws, sname);
+        });
+
+        const dateTag = dailyAsOfDate || new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `ทะเบียนคุมสถานศึกษา_${dateTag}.xlsx`);
+        setStatus("ส่งออกไฟล์ Excel เรียบร้อย");
+      }
+
+      // Import Excel (.xlsx / .xls)
+      function cleanNum(v) {
+        if (v === null || v === undefined || v === "") return 0;
+        const n = Number(v);
+        if (isNaN(n)) return 0;
+        const r = Math.round(n * 100) / 100;
+        return Math.abs(r) < 0.005 ? 0 : r;
+      }
+
+      function importFromExcel(file) {
+        if (typeof XLSX === "undefined") {
+          setStatus("ไม่สามารถโหลดไลบรารี Excel ได้ กรุณาตรวจสอบอินเทอร์เน็ต");
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function (evt) {
+          try {
+            const data = new Uint8Array(evt.target.result);
+            const wb = XLSX.read(data, { type: "array" });
+
+            const newLedgers = [];
+            const skipSheets = new Set(["หน้าหลัก", "รายงานคงเหลือประจำวัน", "สรุปยอดปัจจัยพื้นฐาน", "ทะเบียนคุมรายได้"]);
+
+            // Parse Daily Report if present
+            const wsDaily = wb.Sheets["รายงานคงเหลือประจำวัน"];
+            const newDailyRows = [];
+            const newBankChecks = [];
+            if (wsDaily) {
+              const rows = XLSX.utils.sheet_to_json(wsDaily, { header: 1, defval: "" });
+              if (rows[0] && rows[0][0]) state.schoolName = String(rows[0][0]).trim();
+              if (rows[2] && rows[2][0]) {
+                state.reportDate = String(rows[2][0]).replace(/^ประจำ\s*/, "").trim();
+              }
+              let inSubSection = false;
+              for (let r = 5; r < rows.length; r++) {
+                const row = rows[r] || [];
+                const rawName = String(row[0] || "");
+                const trimmed = rawName.trim();
+                if (!trimmed) continue;
+                if (trimmed === "รวม" || trimmed === "รวมทั้งสิ้น") break;
+                if (trimmed === "เงินรายได้สถานศึกษา") {
+                  inSubSection = true;
+                  continue;
+                }
+                newDailyRows.push({
+                  name: trimmed,
+                  isSub: inSubSection || rawName.startsWith(" "),
+                  cash: cleanNum(row[1]),
+                  bank: cleanNum(row[2]),
+                  gov: cleanNum(row[3]),
+                  total: cleanNum(row[4]),
+                  accountNo: String(row[7] || "").trim()
+                });
+              }
+              for (let r = 7; r < rows.length; r++) {
+                const row = rows[r] || [];
+                const acc = String(row[11] || "").trim();
+                if (acc && acc !== "เลขบัญชี") {
+                  newBankChecks.push({
+                    accountNo: acc,
+                    amount: cleanNum(row[12]),
+                    accountName: String(row[13] || "").trim()
+                  });
+                }
+              }
+            }
+
+            // Parse Ledger Sheets
+            wb.SheetNames.forEach(sname => {
+              if (skipSheets.has(sname)) return;
+              const ws = wb.Sheets[sname];
+              const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+              let groupTitle = "ทะเบียนคุมนอกงบประมาณ";
+              let catTitle = `ประเภท ${sname}`;
+              for (let r = 0; r < Math.min(5, rows.length); r++) {
+                const v = String((rows[r] && rows[r][0]) || "").trim();
+                if (v.includes("ทะเบียนคุม")) groupTitle = v;
+                else if (v.includes("ประเภท")) catTitle = v;
+              }
+              const blocks = [];
+              let currentBlock = null;
+              for (let r = 0; r < rows.length; r++) {
+                const row = rows[r] || [];
+                const c0 = String(row[0] || "").trim();
+                const c4 = String(row[4] || "").trim();
+                if (c0.startsWith("พ.ศ.")) {
+                  currentBlock = { yearLabel: c0, entries: [] };
+                  blocks.push(currentBlock);
+                  continue;
+                }
+                if (currentBlock) {
+                  if (c0 === "วัน" || (c0 === "" && c4 === "")) continue;
+                  if (c0 === "รวมทั้งสิ้น") {
+                    currentBlock = null;
+                    continue;
+                  }
+                  if (c4 !== "") {
+                    currentBlock.entries.push({
+                      day: String(row[0] || "").trim(),
+                      month: String(row[1] || "").trim(),
+                      year: String(row[2] || "").trim(),
+                      docNo: String(row[3] || "").trim(),
+                      desc: c4,
+                      receipt: cleanNum(row[5]),
+                      debtor: cleanNum(row[6]),
+                      expense: cleanNum(row[7]),
+                      payTotal: cleanNum(row[8]),
+                      balCash: cleanNum(row[9]),
+                      balBank: cleanNum(row[10]),
+                      balGov: cleanNum(row[11]),
+                      note: String(row[12] || "").trim()
+                    });
+                  }
+                }
+              }
+              if (blocks.length > 0) {
+                newLedgers.push({
+                  id: sname,
+                  name: sname,
+                  group: groupTitle,
+                  category: catTitle,
+                  blocks
+                });
+              }
+            });
+
+            if (newLedgers.length > 0) state.ledgers = newLedgers;
+            if (newDailyRows.length > 0) state.dailyRows = newDailyRows;
+            if (newBankChecks.length > 0) state.bankChecks = newBankChecks;
+            dailyAsOfDate = "";
+            activeView = "daily";
+            selectedBlockIndex = "all";
+            syncDailyFromLedgers("");
+            saveState(`นำเข้าไฟล์ "${file.name}" สำเร็จ`);
+            renderAll();
+          } catch (err) {
+            setStatus("ไม่สามารถอ่านไฟล์ Excel นี้ได้ กรุณาตรวจสอบรูปแบบไฟล์");
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      }
+
+      document.getElementById("btn-export-excel").addEventListener("click", exportToExcel);
+      document.getElementById("btn-import-excel").addEventListener("click", () => {
+        const inp = document.getElementById("excel-file-input");
+        inp.value = "";
+        inp.click();
+      });
+      document.getElementById("excel-file-input").addEventListener("change", e => {
+        if (e.target.files && e.target.files[0]) {
+          importFromExcel(e.target.files[0]);
+        }
+      });
+
+      // Delete Ledger
+      function deleteLedger(ledgerId) {
+        const ledger = state.ledgers.find(l => l.id === ledgerId);
+        if (!ledger) return;
+        openConfirm(`ต้องการลบทะเบียนคุม "${ledger.name}" ใช่หรือไม่? (รายการในรายงานคงเหลือประจำวันจะถูกลบออกด้วย)`, () => {
+          state.ledgers = state.ledgers.filter(l => l.id !== ledgerId);
+          const mappedDailyName = LEDGER_TO_DAILY_MAP[ledgerId];
+          state.dailyRows = state.dailyRows.filter(r => r.ledgerId !== ledgerId && r.name !== mappedDailyName && r.name !== ledger.name);
+          syncDailyFromLedgers();
+          activeView = "daily";
+          selectedBlockIndex = "all";
+          saveState(`ลบทะเบียน "${ledger.name}" แล้ว`);
+          renderAll();
+        });
+      }
+
+      // New Fiscal Year Modal
+      function openNewYearModal() {
+        document.getElementById("ny-carry-balance").checked = false;
+        document.getElementById("new-year-modal-backdrop").classList.add("open");
+      }
+      function closeNewYearModal() {
+        document.getElementById("new-year-modal-backdrop").classList.remove("open");
+      }
+      document.getElementById("btn-new-fiscal-year").addEventListener("click", openNewYearModal);
+      document.getElementById("ny-modal-close").addEventListener("click", closeNewYearModal);
+      document.getElementById("ny-cancel").addEventListener("click", closeNewYearModal);
+      document.getElementById("new-year-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const yearLabel = document.getElementById("ny-year-label").value.trim();
+        const day = document.getElementById("ny-day").value.trim();
+        const month = document.getElementById("ny-month").value.trim();
+        const year = document.getElementById("ny-year").value.trim();
+        const reportDate = document.getElementById("ny-report-date").value.trim();
+        const carry = document.getElementById("ny-carry-balance").checked;
+
+        state.reportDate = reportDate;
+        state.ledgers.forEach(l => {
+          const bal = carry ? getLedgerLatestBalance(l) : { cash: 0, bank: 0, gov: 0 };
+          l.blocks = [{
+            yearLabel,
+            entries: [{
+              day, month, year,
+              docNo: "",
+              desc: "ยอดคงเหลือยกมา",
+              receipt: 0, debtor: 0, expense: 0, payTotal: 0,
+              balCash: bal.cash, balBank: bal.bank, balGov: bal.gov,
+              note: ""
+            }]
+          }];
+        });
+        if (!carry) {
+          state.dailyRows.forEach(r => {
+            r.cash = 0; r.bank = 0; r.gov = 0; r.total = 0;
+          });
+        }
+        syncDailyFromLedgers();
+        activeView = "daily";
+        selectedBlockIndex = "all";
+        saveState("ล้างข้อมูลเริ่มปีงบประมาณใหม่แล้ว");
+        closeNewYearModal();
+        renderAll();
+      });
+
+      // Add Ledger Modal
+      function openAddLedgerModal() {
+        document.getElementById("al-form-error").style.display = "none";
+        document.getElementById("al-name").value = "";
+        document.getElementById("al-account-no").value = "";
+        document.getElementById("al-account-name").value = "";
+        document.getElementById("al-init-bank").value = "0";
+        document.getElementById("add-ledger-modal-backdrop").classList.add("open");
+      }
+      function closeAddLedgerModal() {
+        document.getElementById("add-ledger-modal-backdrop").classList.remove("open");
+      }
+      document.getElementById("btn-add-ledger").addEventListener("click", openAddLedgerModal);
+      document.getElementById("al-modal-close").addEventListener("click", closeAddLedgerModal);
+      document.getElementById("al-cancel").addEventListener("click", closeAddLedgerModal);
+      document.getElementById("add-ledger-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const group = document.getElementById("al-group").value;
+        const name = document.getElementById("al-name").value.trim();
+        const accountNo = document.getElementById("al-account-no").value.trim();
+        const accountName = document.getElementById("al-account-name").value.trim();
+        const initBank = Math.round((parseFloat(document.getElementById("al-init-bank").value) || 0) * 100) / 100;
+        const errEl = document.getElementById("al-form-error");
+
+        if (!name) {
+          errEl.textContent = "กรุณาระบุชื่อรายการ";
+          errEl.style.display = "block";
+          return;
+        }
+        if (state.ledgers.some(l => l.id === name || l.name === name)) {
+          errEl.textContent = "มีชื่อรายการทะเบียนคุมนี้ในระบบแล้ว";
+          errEl.style.display = "block";
+          return;
+        }
+
+        const refBlock = state.ledgers[0] && state.ledgers[0].blocks[0];
+        const refEntry = refBlock && refBlock.entries[0];
+        const yearLabel = refBlock ? refBlock.yearLabel : "พ.ศ.2569";
+        const day = refEntry ? refEntry.day : "30";
+        const month = refEntry ? refEntry.month : "ก.ย.";
+        const year = refEntry ? refEntry.year : "69";
+
+        state.ledgers.push({
+          id: name,
+          name,
+          group,
+          category: `ประเภท ${name}`,
+          accountNo,
+          blocks: [{
+            yearLabel,
+            entries: [{
+              day, month, year,
+              docNo: "",
+              desc: "ยอดคงเหลือยกมา",
+              receipt: 0, debtor: 0, expense: 0, payTotal: 0,
+              balCash: 0, balBank: initBank, balGov: 0,
+              note: ""
+            }]
+          }]
+        });
+
+        const isSub = group.includes("รายได้สถานศึกษา");
+        const newRow = {
+          ledgerId: name,
+          name,
+          isSub,
+          cash: 0,
+          bank: initBank,
+          gov: 0,
+          total: initBank,
+          accountNo
+        };
+        if (isSub) {
+          state.dailyRows.push(newRow);
+        } else {
+          const firstSubIdx = state.dailyRows.findIndex(r => r.isSub);
+          if (firstSubIdx !== -1) state.dailyRows.splice(firstSubIdx, 0, newRow);
+          else state.dailyRows.push(newRow);
+        }
+
+        if (accountNo && !state.bankChecks.some(b => b.accountNo === accountNo)) {
+          state.bankChecks.push({
+            accountNo,
+            amount: initBank,
+            accountName: accountName || name
+          });
+        }
+
+        syncDailyFromLedgers();
+        activeView = name;
+        selectedBlockIndex = "all";
+        saveState(`เพิ่มทะเบียนคุม "${name}" แล้ว`);
+        closeAddLedgerModal();
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

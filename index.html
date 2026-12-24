@@ -263,6 +263,21 @@
       flex-shrink: 0;
     }
     .nav-item.active .nav-item-bal { color: var(--brand); }
+    .drag-handle {
+      color: #94a3b8;
+      cursor: grab;
+      font-size: 13px;
+      margin-right: 4px;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .drag-handle:active { cursor: grabbing; }
+    .nav-item.drag-over,
+    tr.drag-over td {
+      border-top: 2px solid var(--accent) !important;
+      background: #e0f2fe !important;
+    }
+    .dragging { opacity: 0.45; }
 
     /* Main Content */
     .main-area {
@@ -726,7 +741,10 @@
     <aside class="sidebar" aria-label="เมนูทะเบียนคุม">
       <div class="sidebar-header" style="display:flex; flex-direction:column; gap:8px;">
         <input type="search" id="nav-search" placeholder="ค้นหาทะเบียนคุม..." aria-label="ค้นหาทะเบียนคุม">
-        <button type="button" class="btn btn-primary btn-sm" id="btn-add-ledger" style="width:100%; justify-content:center;">+ เพิ่มรายการทะเบียนคุม</button>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-primary btn-sm" id="btn-add-ledger" style="flex:1; justify-content:center;">+ เพิ่มทะเบียนคุม</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-nav-reorder" style="justify-content:center;">จัดลำดับ</button>
+        </div>
       </div>
       <nav class="nav-list" id="nav-list"></nav>
     </aside>
@@ -1062,6 +1080,8 @@
       let selectedBlockIndex = "all";
       let dailyAsOfDate = ""; // YYYY-MM-DD (Gregorian), empty = latest
       let searchTerm = "";
+      let isNavReorderMode = false;
+      let isDailyReorderMode = false;
       let editingTx = null; // { ledgerId, blockIdx, entryIdx }
       let confirmCallback = null;
 
@@ -1169,11 +1189,14 @@
         const targetVal = isoToBeDateValue(isoStr);
         if (!targetVal) return getLedgerLatestBalance(ledger);
         let matched = null;
+        let matchedVal = -1;
         if (ledger && ledger.blocks) {
           ledger.blocks.forEach(blk => {
             (blk.entries || []).forEach(entry => {
-              if (entryToBeDateValue(entry) <= targetVal) {
+              const ev = entryToBeDateValue(entry);
+              if (ev <= targetVal && ev >= matchedVal) {
                 matched = entry;
+                matchedVal = ev;
               }
             });
           });
@@ -1244,6 +1267,22 @@
         "เงินอื่นๆ": "เงินอื่น ๆ"
       };
 
+      function findLedgerForDailyRow(row) {
+        if (!row) return null;
+        if (row.ledgerId) {
+          const byId = state.ledgers.find(l => l.id === row.ledgerId);
+          if (byId) return byId;
+        }
+        const byName = state.ledgers.find(l => l.name === row.name || l.shortName === row.name || l.id === row.name);
+        if (byName) return byName;
+        const mappedId = Object.keys(LEDGER_TO_DAILY_MAP).find(k => LEDGER_TO_DAILY_MAP[k] === row.name);
+        if (mappedId) {
+          const byMap = state.ledgers.find(l => l.id === mappedId);
+          if (byMap) return byMap;
+        }
+        return state.ledgers.find(l => l.category === `ประเภท ${row.name}`) || null;
+      }
+
       function syncDailyFromLedgers(asOfIso) {
         const targetDate = asOfIso !== undefined ? asOfIso : dailyAsOfDate;
         const ledgerMap = {};
@@ -1251,9 +1290,10 @@
           ledgerMap[l.id] = targetDate ? getLedgerBalanceAsOf(l, targetDate) : getLedgerLatestBalance(l);
         });
         state.dailyRows.forEach(row => {
-          const matchedLedgerId = row.ledgerId || Object.keys(LEDGER_TO_DAILY_MAP).find(k => LEDGER_TO_DAILY_MAP[k] === row.name);
-          if (matchedLedgerId && ledgerMap[matchedLedgerId]) {
-            const b = ledgerMap[matchedLedgerId];
+          const ledger = findLedgerForDailyRow(row);
+          if (ledger && ledgerMap[ledger.id]) {
+            row.ledgerId = ledger.id;
+            const b = ledgerMap[ledger.id];
             row.cash = b.cash;
             row.bank = b.bank;
             row.gov = b.gov;
@@ -1290,14 +1330,21 @@
 
         const filterFn = l => !q || l.name.toLowerCase().includes(q) || (l.shortName && l.shortName.toLowerCase().includes(q)) || l.category.toLowerCase().includes(q);
 
+        const canReorderNav = isNavReorderMode && !q;
+        const navToggleBtn = document.getElementById("btn-toggle-nav-reorder");
+        if (navToggleBtn) {
+          navToggleBtn.textContent = isNavReorderMode ? "เสร็จสิ้น" : "จัดลำดับ";
+          navToggleBtn.className = isNavReorderMode ? "btn btn-accent btn-sm" : "btn btn-secondary btn-sm";
+        }
+
         const nbFiltered = nonBudget.filter(filterFn);
         if (nbFiltered.length > 0) {
           html += `<div class="nav-group-label">ทะเบียนคุมนอกงบประมาณ (${nbFiltered.length})</div>`;
           nbFiltered.forEach(l => {
             const bal = getLedgerLatestBalance(l);
             html += `
-              <button type="button" class="nav-item ${activeView === l.id ? "active" : ""}" data-view="${esc(l.id)}">
-                <span>${esc(l.shortName || l.name)}</span>
+              <button type="button" class="nav-item ${activeView === l.id ? "active" : ""}" data-view="${esc(l.id)}" data-group="nb" ${canReorderNav ? 'draggable="true"' : ""}>
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">${canReorderNav ? '<span class="drag-handle" title="ลากเพื่อจัดลำดับ">⋮⋮</span>' : ""}${esc(l.shortName || l.name)}</span>
                 <span class="nav-item-bal">${fmt(bal.total)}</span>
               </button>
             `;
@@ -1310,8 +1357,8 @@
           revFiltered.forEach(l => {
             const bal = getLedgerLatestBalance(l);
             html += `
-              <button type="button" class="nav-item ${activeView === l.id ? "active" : ""}" data-view="${esc(l.id)}">
-                <span>${esc(l.shortName || l.name)}</span>
+              <button type="button" class="nav-item ${activeView === l.id ? "active" : ""}" data-view="${esc(l.id)}" data-group="rev" ${canReorderNav ? 'draggable="true"' : ""}>
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">${canReorderNav ? '<span class="drag-handle" title="ลากเพื่อจัดลำดับ">⋮⋮</span>' : ""}${esc(l.shortName || l.name)}</span>
                 <span class="nav-item-bal">${fmt(bal.total)}</span>
               </button>
             `;
@@ -1323,12 +1370,49 @@
         }
 
         nav.innerHTML = html;
+        let draggedNavId = null;
+        let draggedNavGroup = null;
         nav.querySelectorAll(".nav-item").forEach(btn => {
           btn.addEventListener("click", () => {
             activeView = btn.dataset.view;
             selectedBlockIndex = "all";
             renderAll();
           });
+          if (btn.getAttribute("draggable") === "true") {
+            btn.addEventListener("dragstart", e => {
+              draggedNavId = btn.dataset.view;
+              draggedNavGroup = btn.dataset.group;
+              btn.classList.add("dragging");
+              e.dataTransfer.effectAllowed = "move";
+            });
+            btn.addEventListener("dragend", () => {
+              btn.classList.remove("dragging");
+              nav.querySelectorAll(".nav-item").forEach(el => el.classList.remove("drag-over"));
+            });
+            btn.addEventListener("dragover", e => {
+              if (draggedNavId && draggedNavGroup === btn.dataset.group && draggedNavId !== btn.dataset.view) {
+                e.preventDefault();
+                btn.classList.add("drag-over");
+              }
+            });
+            btn.addEventListener("dragleave", () => {
+              btn.classList.remove("drag-over");
+            });
+            btn.addEventListener("drop", e => {
+              e.preventDefault();
+              btn.classList.remove("drag-over");
+              const targetId = btn.dataset.view;
+              if (!draggedNavId || draggedNavId === targetId || draggedNavGroup !== btn.dataset.group) return;
+              const fromIdx = state.ledgers.findIndex(l => l.id === draggedNavId);
+              const toIdx = state.ledgers.findIndex(l => l.id === targetId);
+              if (fromIdx !== -1 && toIdx !== -1) {
+                const [moved] = state.ledgers.splice(fromIdx, 1);
+                state.ledgers.splice(toIdx, 0, moved);
+                saveState("จัดลำดับเมนูทะเบียนคุมแล้ว");
+                renderNav();
+              }
+            });
+          }
         });
       }
 
@@ -1345,7 +1429,13 @@
             <input type="date" id="daily-as-of-date" class="filter-select" value="${esc(dailyAsOfDate)}" aria-label="เลือกวันที่รายงานคงเหลือประจำวัน">
             <button type="button" class="btn btn-secondary" id="btn-daily-latest">ยอดล่าสุด</button>
             <button type="button" class="btn btn-secondary" id="btn-sync-daily">คำนวณยอดจากทะเบียนคุม</button>
+            <button type="button" class="btn ${isDailyReorderMode ? "btn-accent" : "btn-secondary"}" id="btn-toggle-daily-reorder">${isDailyReorderMode ? "เสร็จสิ้นการเรียง" : "จัดลำดับรายการ"}</button>
           `;
+          document.getElementById("btn-toggle-daily-reorder").addEventListener("click", () => {
+            isDailyReorderMode = !isDailyReorderMode;
+            renderToolbar();
+            renderDailyReport();
+          });
           document.getElementById("daily-as-of-date").addEventListener("change", e => {
             dailyAsOfDate = e.target.value;
             if (dailyAsOfDate) {
@@ -1400,14 +1490,14 @@
 
         let insertedRevHeader = false;
         let rowsHtml = "";
-        state.dailyRows.forEach(r => {
+        state.dailyRows.forEach((r, idx) => {
           if (r.isSub && !insertedRevHeader) {
             insertedRevHeader = true;
             rowsHtml += `<tr class="group-row"><td colspan="6">เงินรายได้สถานศึกษา</td></tr>`;
           }
           rowsHtml += `
-            <tr class="${r.isSub ? "sub-row" : ""}">
-              <td>${esc(r.name)}</td>
+            <tr class="${r.isSub ? "sub-row" : ""}" ${isDailyReorderMode ? 'draggable="true"' : ""} data-daily-idx="${idx}" data-is-sub="${r.isSub ? "1" : "0"}">
+              <td>${isDailyReorderMode ? '<span class="drag-handle no-print" title="ลากเพื่อจัดลำดับ">⋮⋮</span>' : ""}${esc(r.name)}</td>
               <td class="num">${fmtCell(r.cash)}</td>
               <td class="num">${fmtCell(r.bank)}</td>
               <td class="num">${fmtCell(r.gov)}</td>
@@ -1527,6 +1617,41 @@
               saveState(`ลบบัญชี "${bank.accountNo}" แล้ว`);
               renderAll();
             });
+          });
+        });
+
+        let draggedDailyIdx = null;
+        let draggedDailySub = null;
+        paper.querySelectorAll('.daily-main-table tr[draggable="true"]').forEach(tr => {
+          tr.addEventListener("dragstart", e => {
+            draggedDailyIdx = Number(tr.dataset.dailyIdx);
+            draggedDailySub = tr.dataset.isSub;
+            tr.classList.add("dragging");
+            e.dataTransfer.effectAllowed = "move";
+          });
+          tr.addEventListener("dragend", () => {
+            tr.classList.remove("dragging");
+            paper.querySelectorAll(".daily-main-table tr").forEach(el => el.classList.remove("drag-over"));
+          });
+          tr.addEventListener("dragover", e => {
+            const targetIdx = Number(tr.dataset.dailyIdx);
+            if (draggedDailyIdx !== null && draggedDailySub === tr.dataset.isSub && draggedDailyIdx !== targetIdx) {
+              e.preventDefault();
+              tr.classList.add("drag-over");
+            }
+          });
+          tr.addEventListener("dragleave", () => {
+            tr.classList.remove("drag-over");
+          });
+          tr.addEventListener("drop", e => {
+            e.preventDefault();
+            tr.classList.remove("drag-over");
+            const targetIdx = Number(tr.dataset.dailyIdx);
+            if (draggedDailyIdx === null || draggedDailyIdx === targetIdx || draggedDailySub !== tr.dataset.isSub) return;
+            const [moved] = state.dailyRows.splice(draggedDailyIdx, 1);
+            state.dailyRows.splice(targetIdx, 0, moved);
+            saveState("จัดลำดับรายการรายงานคงเหลือประจำวันแล้ว");
+            renderDailyReport();
           });
         });
       }
@@ -1879,6 +2004,10 @@
       // Global Controls
       document.getElementById("nav-search").addEventListener("input", e => {
         searchTerm = e.target.value;
+        renderNav();
+      });
+      document.getElementById("btn-toggle-nav-reorder").addEventListener("click", () => {
+        isNavReorderMode = !isNavReorderMode;
         renderNav();
       });
       document.getElementById("period-filter").addEventListener("change", e => {

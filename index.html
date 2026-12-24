@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="about:invalid#zPythonSafez"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -53,6 +53,19 @@
       top: 0;
       z-index: 30;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.15);
+    }
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .topbar-logo {
+      height: 48px;
+      width: auto;
+      max-width: 100%;
+      border-radius: 6px;
+      object-fit: contain;
+      flex-shrink: 0;
     }
     .topbar-title {
       display: flex;
@@ -109,6 +122,61 @@
     .btn-danger { background: var(--danger); color: #fff; }
     .btn-danger:hover { background: var(--danger-hover); }
     .btn-sm { padding: 4px 9px; font-size: 13px; border-radius: 5px; }
+
+    /* Print Dropdown */
+    .print-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+    .print-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 4px;
+      min-width: 170px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.15);
+      padding: 4px;
+      z-index: 60;
+    }
+    .print-dropdown::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 100%;
+      height: 8px;
+    }
+    .print-dropdown:hover .print-menu,
+    .print-dropdown:focus-within .print-menu,
+    .print-dropdown.open .print-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .print-menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .print-menu-item:hover {
+      background: #e0f2fe;
+      color: var(--brand);
+    }
+    .print-bundle {
+      display: none;
+    }
 
     /* Shell Layout */
     .shell {
@@ -467,6 +535,9 @@
     }
 
     /* Print Styles */
+    @page { margin: 12mm; }
+    @page portrait-page { size: A4 portrait; margin: 12mm; }
+    @page ledger-page { size: A4 landscape; margin: 10mm; }
     @media print {
       body {
         background: #ffffff;
@@ -490,6 +561,21 @@
         border: none;
         box-shadow: none;
         padding: 0;
+      }
+      body.printing-month #paper-content {
+        display: none !important;
+      }
+      body.printing-month #print-bundle-container {
+        display: block !important;
+      }
+      .print-daily-page {
+        page: portrait-page;
+      }
+      .print-ledger-page {
+        page: ledger-page;
+        page-break-before: always;
+        break-before: page;
+        page-break-inside: avoid;
       }
       .table-wrap { overflow: visible; }
       table.gov-table { font-size: 10.5pt; }
@@ -515,9 +601,12 @@
 <body>
 
   <header class="topbar">
-    <div class="topbar-title">
-      <h1 id="topbar-school">ระบบทะเบียนคุมสถานศึกษา</h1>
-      <span>ทะเบียนคุมงบประมาณระบบบัญชี เงินอุดหนุน และเงินรายได้สถานศึกษา</span>
+    <div class="topbar-brand">
+      <img src="data:image/png;base64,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" alt="โลโก้โรงเรียนวัดดอนโพธิ์ทอง" class="topbar-logo">
+      <div class="topbar-title">
+        <h1 id="topbar-school">ระบบทะเบียนคุมสถานศึกษา</h1>
+        <span>ทะเบียนคุมงบประมาณระบบบัญชี เงินอุดหนุน และเงินรายได้สถานศึกษา</span>
+      </div>
     </div>
     <div class="topbar-actions">
       <span id="save-status" class="save-status">พร้อมใช้งาน</span>
@@ -526,7 +615,13 @@
       <button type="button" class="btn btn-light" id="btn-import-excel">นำเข้า Excel</button>
       <button type="button" class="btn btn-light" id="btn-export-excel">ส่งออก Excel</button>
       <input type="file" id="excel-file-input" accept=".xlsx,.xls" style="display:none">
-      <button type="button" class="btn btn-accent" id="btn-print">พิมพ์เอกสาร</button>
+      <div class="print-dropdown" id="print-dropdown">
+        <button type="button" class="btn btn-accent" id="btn-print" aria-haspopup="true" aria-expanded="false">พิมพ์เอกสาร ▾</button>
+        <div class="print-menu" role="menu">
+          <button type="button" class="print-menu-item" id="btn-print-current" role="menuitem">หน้านี้</button>
+          <button type="button" class="print-menu-item" id="btn-print-month" role="menuitem">ทั้งเดือน</button>
+        </div>
+      </div>
       <button type="button" class="btn btn-light" id="btn-new-fiscal-year">เริ่มปีงบประมาณใหม่</button>
     </div>
   </header>
@@ -550,6 +645,7 @@
       </div>
 
       <section class="paper-card" id="paper-content"></section>
+      <div id="print-bundle-container" class="print-bundle"></div>
     </main>
   </div>
 
@@ -771,13 +867,14 @@
             </div>
             <div class="form-group">
               <label for="al-account-no">เลขที่บัญชี</label>
-              <input type="text" id="al-account-no" placeholder="เช่น 747-1-00969-1">
+              <input type="text" id="al-account-no" list="bank-account-list" placeholder="เช่น 747-1-00969-1">
+              <datalist id="bank-account-list"></datalist>
             </div>
             <div class="form-group">
               <label for="al-account-name">ชื่อบัญชีธนาคาร (ถ้าเป็นบัญชีใหม่)</label>
               <input type="text" id="al-account-name" placeholder="เช่น อุดหนุน">
             </div>
-            <div class="form-group">
+            <div class="form-group" id="al-init-bank-group">
               <label for="al-init-bank">ยอดคงเหลือยกมา - เงินฝากธนาคาร (บาท)</label>
               <input type="number" step="0.01" id="al-init-bank" value="0">
             </div>
@@ -786,7 +883,37 @@
         </div>
         <div class="modal-foot">
           <button type="button" class="btn btn-secondary" id="al-cancel">ยกเลิก</button>
-          <button type="submit" class="btn btn-primary">เพิ่มทะเบียนคุม</button>
+          <button type="submit" class="btn btn-primary" id="al-submit-btn">เพิ่มทะเบียนคุม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Print Month Modal -->
+  <div class="modal-backdrop" id="print-month-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="print-month-modal-title">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 id="print-month-modal-title">พิมพ์เอกสารทั้งเดือน</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="pm-modal-close">ปิด</button>
+      </div>
+      <form id="print-month-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="pm-month-select">เลือกเดือนที่ต้องการพิมพ์</label>
+              <select id="pm-month-select" required></select>
+            </div>
+            <div class="form-group full">
+              <label for="pm-report-date">วันที่รายงานเงินคงเหลือประจำวัน (วันทำการสุดท้ายของเดือน)</label>
+              <input type="date" id="pm-report-date" required>
+              <small id="pm-date-preview" style="color:var(--muted); margin-top:4px;"></small>
+            </div>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin:12px 0 0;">ระบบจะจัดหน้ารายงานเงินคงเหลือประจำวัน (แนวตั้ง) เป็นหน้าแรก โดยดึงยอดคงเหลือ ณ วันที่ที่กรอก ตามด้วยทะเบียนคุมทุกหมวดของเดือนที่เลือกเรียงต่อกันเป็นไฟล์เดียว</p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="pm-cancel">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">สั่งพิมพ์ทั้งเดือน</button>
         </div>
       </form>
     </div>
@@ -883,11 +1010,10 @@
         const first = blk.entries[0];
         const mIdx = THAI_SHORT_MONTHS.indexOf((first.month || "").trim());
         if (mIdx !== -1) {
-          const carriedMonthFull = THAI_FULL_MONTHS[mIdx];
           const currentMonthFull = THAI_FULL_MONTHS[(mIdx + 1) % 12];
-          return `เดือน${currentMonthFull} (ยกมาจาก ${first.day} ${carriedMonthFull})`;
+          return `เดือน${currentMonthFull}`;
         }
-        return `${blk.yearLabel} (ยกมาจาก ${first.day} ${first.month})`;
+        return blk.yearLabel || "เดือนบัญชี";
       }
 
       function getLedgerLatestBalance(ledger) {
@@ -1155,10 +1281,12 @@
           actionsEl.innerHTML = `
             <button type="button" class="btn btn-secondary" id="btn-add-period">+ เปิดเดือนใหม่</button>
             <button type="button" class="btn btn-primary" id="btn-add-tx">+ บันทึกรายการรับ-จ่าย</button>
+            <button type="button" class="btn btn-secondary" id="btn-edit-ledger">แก้ไขทะเบียนนี้</button>
             <button type="button" class="btn btn-danger" id="btn-delete-ledger">ลบทะเบียนนี้</button>
           `;
           document.getElementById("btn-add-tx").addEventListener("click", () => openTxModal(ledger.id));
           document.getElementById("btn-add-period").addEventListener("click", () => openPeriodModal(ledger.id));
+          document.getElementById("btn-edit-ledger").addEventListener("click", () => openEditLedgerModal(ledger.id));
           document.getElementById("btn-delete-ledger").addEventListener("click", () => deleteLedger(ledger.id));
         }
       }
@@ -1615,7 +1743,348 @@
         renderLedger();
       });
       document.getElementById("btn-save-now").addEventListener("click", () => saveState("จัดเก็บบันทึกข้อมูลเรียบร้อย"));
-      document.getElementById("btn-print").addEventListener("click", () => window.print());
+      // Print Dropdown & Print Month Bundle
+      const printDropdown = document.getElementById("print-dropdown");
+      document.getElementById("btn-print").addEventListener("click", e => {
+        e.stopPropagation();
+        printDropdown.classList.toggle("open");
+      });
+      document.addEventListener("click", () => {
+        printDropdown.classList.remove("open");
+      });
+
+      document.getElementById("btn-print-current").addEventListener("click", () => {
+        printDropdown.classList.remove("open");
+        document.body.classList.remove("printing-month");
+        window.print();
+      });
+
+      function getBlockKeyFromEntry(blk) {
+        if (!blk || !blk.entries || blk.entries.length === 0) return null;
+        const first = blk.entries[0];
+        const mIdx = THAI_SHORT_MONTHS.indexOf((first.month || "").trim());
+        if (mIdx === -1) return null;
+        let beYear = parseInt(first.year, 10) || 69;
+        if (beYear < 100) beYear += 2500;
+        let activeM = mIdx + 2; // 1-12
+        if (activeM > 12) {
+          activeM = 1;
+          beYear += 1;
+        }
+        return { key: beYear * 100 + activeM, beYear, month1to12: activeM, label: `เดือน${THAI_FULL_MONTHS[activeM - 1]} พ.ศ. ${beYear}` };
+      }
+
+      function defaultIsoDateForMonth(beYear, month1to12) {
+        const gy = beYear - 543;
+        const lastDay = new Date(gy, month1to12, 0).getDate();
+        const mm = String(month1to12).padStart(2, "0");
+        const dd = String(lastDay).padStart(2, "0");
+        return `${gy}-${mm}-${dd}`;
+      }
+
+      function updatePmDatePreview() {
+        const val = document.getElementById("pm-report-date").value;
+        document.getElementById("pm-date-preview").textContent = val ? `หัวรายงาน: ประจำ ${formatThaiFullDate(val)}` : "";
+      }
+
+      function openPrintMonthModal() {
+        const monthMap = new Map();
+        state.ledgers.forEach(l => {
+          (l.blocks || []).forEach(b => {
+            const info = getBlockKeyFromEntry(b);
+            if (info && !monthMap.has(info.key)) {
+              monthMap.set(info.key, info);
+            }
+          });
+        });
+        const sorted = Array.from(monthMap.values()).sort((a, b) => a.key - b.key);
+        const sel = document.getElementById("pm-month-select");
+        sel.innerHTML = sorted.map(m => `<option value="${m.key}" data-year="${m.beYear}" data-month="${m.month1to12}">${esc(m.label)}</option>`).join("");
+        if (sorted.length > 0) {
+          const last = sorted[sorted.length - 1];
+          sel.value = String(last.key);
+          document.getElementById("pm-report-date").value = defaultIsoDateForMonth(last.beYear, last.month1to12);
+        }
+        updatePmDatePreview();
+        document.getElementById("print-month-modal-backdrop").classList.add("open");
+      }
+
+      function closePrintMonthModal() {
+        document.getElementById("print-month-modal-backdrop").classList.remove("open");
+      }
+
+      document.getElementById("btn-print-month").addEventListener("click", () => {
+        printDropdown.classList.remove("open");
+        openPrintMonthModal();
+      });
+      document.getElementById("pm-modal-close").addEventListener("click", closePrintMonthModal);
+      document.getElementById("pm-cancel").addEventListener("click", closePrintMonthModal);
+      document.getElementById("pm-report-date").addEventListener("input", updatePmDatePreview);
+      document.getElementById("pm-month-select").addEventListener("change", e => {
+        const opt = e.target.selectedOptions[0];
+        if (opt) {
+          const beY = parseInt(opt.dataset.year, 10);
+          const m = parseInt(opt.dataset.month, 10);
+          document.getElementById("pm-report-date").value = defaultIsoDateForMonth(beY, m);
+          updatePmDatePreview();
+        }
+      });
+
+      function buildDailyReportMarkup(reportDateStr, rowsArr, bankChecksArr) {
+        const sumCash = rowsArr.reduce((s, r) => s + (Number(r.cash) || 0), 0);
+        const sumBank = rowsArr.reduce((s, r) => s + (Number(r.bank) || 0), 0);
+        const sumGov = rowsArr.reduce((s, r) => s + (Number(r.gov) || 0), 0);
+        const sumTotal = rowsArr.reduce((s, r) => s + (Number(r.total) || 0), 0);
+        const bankCheckTotal = bankChecksArr.reduce((s, b) => s + (Number(b.amount) || 0), 0);
+
+        let insertedRevHeader = false;
+        let rowsHtml = "";
+        rowsArr.forEach(r => {
+          if (r.isSub && !insertedRevHeader) {
+            insertedRevHeader = true;
+            rowsHtml += `<tr class="group-row"><td colspan="6">เงินรายได้สถานศึกษา</td></tr>`;
+          }
+          rowsHtml += `
+            <tr class="${r.isSub ? "sub-row" : ""}">
+              <td>${esc(r.name)}</td>
+              <td class="num">${fmtCell(r.cash)}</td>
+              <td class="num">${fmtCell(r.bank)}</td>
+              <td class="num">${fmtCell(r.gov)}</td>
+              <td class="num"><strong>${fmt(r.total)}</strong></td>
+              <td class="center">${esc(r.accountNo) || "-"}</td>
+            </tr>
+          `;
+        });
+
+        const bankRowsHtml = bankChecksArr.map(b => `
+          <tr>
+            <td class="center">${esc(b.accountNo)}</td>
+            <td>${esc(b.accountName)}</td>
+            <td class="num"><strong>${fmt(b.amount)}</strong></td>
+          </tr>
+        `).join("");
+
+        return `
+          <div class="doc-header">
+            <h2>${esc(state.schoolName)}</h2>
+            <p><strong>รายงานเงินคงเหลือประจำวัน</strong></p>
+            <p>ประจำ ${esc(reportDateStr)}</p>
+          </div>
+          <div class="daily-grid">
+            <div class="table-wrap">
+              <table class="gov-table">
+                <thead>
+                  <tr>
+                    <th style="min-width:260px;">รายการ</th>
+                    <th style="width:110px;">เงินสด</th>
+                    <th style="width:130px;">เงินฝากธนาคาร</th>
+                    <th style="width:140px;">เงินฝาก<br>ส่วนราชการผู้เบิก</th>
+                    <th style="width:130px;">รวม</th>
+                    <th style="width:130px;">เลขที่บัญชี</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml}
+                  <tr class="total-row">
+                    <td class="center">รวมทั้งสิ้น</td>
+                    <td class="num">${fmt(sumCash)}</td>
+                    <td class="num">${fmt(sumBank)}</td>
+                    <td class="num">${fmt(sumGov)}</td>
+                    <td class="num">${fmt(sumTotal)}</td>
+                    <td></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="bank-box">
+              <h3>ตรวจสอบบัญชีธนาคาร</h3>
+              <div class="table-wrap" style="margin-bottom:0;">
+                <table class="gov-table">
+                  <thead>
+                    <tr>
+                      <th style="width:160px;">เลขบัญชี</th>
+                      <th>ชื่อบัญชี</th>
+                      <th style="width:160px;">ยอดเงิน (บาท)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${bankRowsHtml}
+                    <tr class="total-row">
+                      <td colspan="2" class="center">รวมยอดเงินฝากธนาคาร</td>
+                      <td class="num">${fmt(bankCheckTotal)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="sig-section">
+            <div class="sig-box">
+              <div class="sig-line">ลงชื่อ ............................................... ผู้จัดทำรายงาน</div>
+              <div>(${esc(state.preparerName)})</div>
+              <div>${esc(state.preparerRole)}</div>
+            </div>
+            <div class="sig-box">
+              <div class="sig-line">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
+              <div>(${esc(state.directorName)})</div>
+              <div style="white-space:pre-line;">${esc(state.directorRole)}</div>
+            </div>
+          </div>
+          <div class="committee-box">
+            <div>คณะกรรมการเก็บรักษาเงินได้ตรวจนับเงินสดคงเหลือประจำวัน และเอกสารแทนตัวเงินถูกต้องตามรายการข้างต้น และได้นำเงินสดเอกสารตัวแทนเงิน เก็บรักษาไว้ในตู้นิรภัยเป็นที่เรียบร้อยแล้ว</div>
+            <div class="committee-sigs">
+              <div>...............................................<br>กรรมการ</div>
+              <div>...............................................<br>กรรมการ</div>
+              <div>...............................................<br>กรรมการ</div>
+            </div>
+            <div style="margin-top:24px;">
+              <div>ข้าพเจ้า/ ผู้ได้รับมอบหมาย ได้รับเงินสดและเอกสารแทนตัวเงินตามรายการข้างต้นแล้วเมื่อ ...............................................</div>
+              <div class="sig-section" style="margin-top:16px;">
+                <div class="sig-box">ลงชื่อ ............................................... ผู้รับเงิน</div>
+                <div class="sig-box">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function buildLedgerBlockMarkup(ledger, blk) {
+        let sumReceipt = 0, sumDebtor = 0, sumExpense = 0;
+        blk.entries.forEach(e => {
+          sumReceipt += Number(e.receipt) || 0;
+          sumDebtor += Number(e.debtor) || 0;
+          sumExpense += Number(e.expense) || 0;
+        });
+        const lastEntry = blk.entries[blk.entries.length - 1] || { balCash: 0, balBank: 0, balGov: 0 };
+        const rows = blk.entries.map(e => {
+          const isCarried = e.desc.includes("ยอดคงเหลือยกมา");
+          const payTotal = (Number(e.debtor) || 0) + (Number(e.expense) || 0);
+          return `
+            <tr>
+              <td class="center">${esc(e.day)}</td>
+              <td class="center">${esc(e.month)}</td>
+              <td class="center">${esc(e.year)}</td>
+              <td class="center">${esc(e.docNo)}</td>
+              <td>${esc(e.desc)}</td>
+              <td class="num">${isCarried ? "" : fmtCell(e.receipt)}</td>
+              <td class="num">${isCarried ? "" : fmtCell(e.debtor)}</td>
+              <td class="num">${isCarried ? "" : fmtCell(e.expense)}</td>
+              <td class="num">${isCarried ? "" : fmtCell(payTotal)}</td>
+              <td class="num">${fmtCell(e.balCash)}</td>
+              <td class="num">${fmt(e.balBank)}</td>
+              <td class="num">${fmtCell(e.balGov)}</td>
+              <td>${esc(e.note)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        return `
+          <div class="doc-header">
+            <h2>${esc(ledger.group)}</h2>
+            <p><strong>${esc(ledger.category)}</strong> — ${esc(state.schoolName)}</p>
+          </div>
+          <div class="block-meta">
+            <span>${esc(getBlockTitle(blk))}</span>
+          </div>
+          <div class="table-wrap">
+            <table class="gov-table">
+              <thead>
+                <tr>
+                  <th colspan="3">${esc(blk.yearLabel)}</th>
+                  <th rowspan="2" style="width:110px;">ที่เอกสาร</th>
+                  <th rowspan="2" style="min-width:210px;">รายการ</th>
+                  <th rowspan="2" style="width:95px;">รับ</th>
+                  <th colspan="3">จ่าย</th>
+                  <th colspan="3">คงเหลือ</th>
+                  <th rowspan="2" style="width:100px;">หมายเหตุ</th>
+                </tr>
+                <tr>
+                  <th style="width:40px;">วัน</th>
+                  <th style="width:52px;">เดือน</th>
+                  <th style="width:40px;">ปี</th>
+                  <th style="width:85px;">ลูกหนี้</th>
+                  <th style="width:95px;">ค่าใช้จ่าย</th>
+                  <th style="width:95px;">รวม</th>
+                  <th style="width:85px;">เงินสด</th>
+                  <th style="width:105px;">เงินฝากธนาคาร</th>
+                  <th style="width:95px;">เงินฝากส่วนราชการฯ</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows || `<tr><td colspan="13" class="empty-state">ยังไม่มีรายการในเดือนนี้</td></tr>`}
+                <tr class="total-row">
+                  <td colspan="5" class="center">รวมทั้งสิ้น</td>
+                  <td class="num">${fmt(sumReceipt)}</td>
+                  <td class="num">${fmt(sumDebtor)}</td>
+                  <td class="num">${fmt(sumExpense)}</td>
+                  <td class="num">${fmt(sumDebtor + sumExpense)}</td>
+                  <td class="num">${fmt(lastEntry.balCash)}</td>
+                  <td class="num">${fmt(lastEntry.balBank)}</td>
+                  <td class="num">${fmt(lastEntry.balGov)}</td>
+                  <td></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      document.getElementById("print-month-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const targetKey = Number(document.getElementById("pm-month-select").value);
+        const isoDate = document.getElementById("pm-report-date").value;
+        const reportDateStr = formatThaiFullDate(isoDate);
+
+        // Compute balances as of isoDate without mutating active screen state
+        const ledgerMap = {};
+        state.ledgers.forEach(l => {
+          ledgerMap[l.id] = getLedgerBalanceAsOf(l, isoDate);
+        });
+        const tempRows = clone(state.dailyRows);
+        tempRows.forEach(row => {
+          const matchedLedgerId = row.ledgerId || Object.keys(LEDGER_TO_DAILY_MAP).find(k => LEDGER_TO_DAILY_MAP[k] === row.name);
+          if (matchedLedgerId && ledgerMap[matchedLedgerId]) {
+            const b = ledgerMap[matchedLedgerId];
+            row.cash = b.cash;
+            row.bank = b.bank;
+            row.gov = b.gov;
+            row.total = b.total;
+          }
+        });
+        const accSums = {};
+        tempRows.forEach(r => {
+          if (r.accountNo) {
+            accSums[r.accountNo] = Math.round(((accSums[r.accountNo] || 0) + (Number(r.bank) || 0)) * 100) / 100;
+          }
+        });
+        const tempBankChecks = clone(state.bankChecks);
+        tempBankChecks.forEach(bc => {
+          bc.amount = accSums[bc.accountNo] !== undefined ? accSums[bc.accountNo] : 0;
+        });
+
+        let bundleHtml = `<div class="print-daily-page paper-card">${buildDailyReportMarkup(reportDateStr, tempRows, tempBankChecks)}</div>`;
+        state.ledgers.forEach(l => {
+          const blk = (l.blocks || []).find(b => {
+            const info = getBlockKeyFromEntry(b);
+            return info && info.key === targetKey;
+          });
+          if (blk) {
+            bundleHtml += `<div class="print-ledger-page paper-card">${buildLedgerBlockMarkup(l, blk)}</div>`;
+          }
+        });
+
+        const container = document.getElementById("print-bundle-container");
+        container.innerHTML = bundleHtml;
+        closePrintMonthModal();
+        document.body.classList.add("printing-month");
+
+        const cleanup = () => {
+          document.body.classList.remove("printing-month");
+        };
+        window.addEventListener("afterprint", cleanup, { once: true });
+        window.print();
+        setTimeout(cleanup, 1500);
+      });
 
       // Export Excel (.xlsx)
       function exportToExcel() {
@@ -1954,15 +2423,64 @@
         renderAll();
       });
 
-      // Add Ledger Modal
+      // Add / Edit Ledger Modal
+      let editingLedgerId = null;
+
+      function populateBankAccountDatalist() {
+        const dl = document.getElementById("bank-account-list");
+        dl.innerHTML = state.bankChecks
+          .filter(b => b.accountNo)
+          .map(b => `<option value="${esc(b.accountNo)}">${esc(b.accountName)}</option>`)
+          .join("");
+      }
+
+      document.getElementById("al-account-no").addEventListener("input", e => {
+        const acc = e.target.value.trim();
+        const found = state.bankChecks.find(b => b.accountNo === acc);
+        if (found && found.accountName) {
+          document.getElementById("al-account-name").value = found.accountName;
+        }
+      });
+
       function openAddLedgerModal() {
+        editingLedgerId = null;
+        populateBankAccountDatalist();
+        document.getElementById("add-ledger-modal-title").textContent = "เพิ่มรายการทะเบียนคุม";
+        document.getElementById("al-submit-btn").textContent = "เพิ่มทะเบียนคุม";
+        document.getElementById("al-init-bank-group").style.display = "flex";
         document.getElementById("al-form-error").style.display = "none";
+        document.getElementById("al-group").value = "ทะเบียนคุมนอกงบประมาณ";
         document.getElementById("al-name").value = "";
         document.getElementById("al-account-no").value = "";
         document.getElementById("al-account-name").value = "";
         document.getElementById("al-init-bank").value = "0";
         document.getElementById("add-ledger-modal-backdrop").classList.add("open");
       }
+
+      function openEditLedgerModal(ledgerId) {
+        const ledger = state.ledgers.find(l => l.id === ledgerId);
+        if (!ledger) return;
+        editingLedgerId = ledgerId;
+        populateBankAccountDatalist();
+
+        const mappedName = LEDGER_TO_DAILY_MAP[ledger.id];
+        const matchedRow = state.dailyRows.find(r => r.ledgerId === ledger.id || r.name === mappedName || r.name === ledger.name);
+        const accNo = ledger.accountNo !== undefined ? ledger.accountNo : (matchedRow ? matchedRow.accountNo : "");
+        const matchedBank = state.bankChecks.find(b => b.accountNo === accNo);
+
+        document.getElementById("add-ledger-modal-title").textContent = "แก้ไขรายการทะเบียนคุม";
+        document.getElementById("al-submit-btn").textContent = "บันทึกการแก้ไข";
+        document.getElementById("al-init-bank-group").style.display = "none";
+        document.getElementById("al-form-error").style.display = "none";
+        document.getElementById("al-group").value = ledger.group.includes("รายได้สถานศึกษา")
+          ? "ทะเบียนคุมเงินนอกงบประมาณ เงินรายได้สถานศึกษา"
+          : "ทะเบียนคุมนอกงบประมาณ";
+        document.getElementById("al-name").value = ledger.name;
+        document.getElementById("al-account-no").value = accNo || "";
+        document.getElementById("al-account-name").value = matchedBank ? matchedBank.accountName : "";
+        document.getElementById("add-ledger-modal-backdrop").classList.add("open");
+      }
+
       function closeAddLedgerModal() {
         document.getElementById("add-ledger-modal-backdrop").classList.remove("open");
       }
@@ -1983,9 +2501,51 @@
           errEl.style.display = "block";
           return;
         }
-        if (state.ledgers.some(l => l.id === name || l.name === name)) {
+        const duplicate = state.ledgers.some(l => l.id !== editingLedgerId && (l.id === name || l.name === name));
+        if (duplicate) {
           errEl.textContent = "มีชื่อรายการทะเบียนคุมนี้ในระบบแล้ว";
           errEl.style.display = "block";
+          return;
+        }
+
+        const isSub = group.includes("รายได้สถานศึกษา");
+
+        if (editingLedgerId !== null) {
+          const ledger = state.ledgers.find(l => l.id === editingLedgerId);
+          if (!ledger) return;
+          const oldName = ledger.name;
+          const mappedName = LEDGER_TO_DAILY_MAP[ledger.id];
+
+          ledger.group = group;
+          ledger.name = name;
+          ledger.category = `ประเภท ${name}`;
+          ledger.accountNo = accountNo;
+
+          const matchedRow = state.dailyRows.find(r => r.ledgerId === ledger.id || r.name === mappedName || r.name === oldName);
+          if (matchedRow) {
+            matchedRow.ledgerId = ledger.id;
+            matchedRow.name = name;
+            matchedRow.isSub = isSub;
+            matchedRow.accountNo = accountNo;
+          }
+
+          if (accountNo) {
+            const existingBank = state.bankChecks.find(b => b.accountNo === accountNo);
+            if (existingBank) {
+              if (accountName) existingBank.accountName = accountName;
+            } else {
+              state.bankChecks.push({
+                accountNo,
+                amount: 0,
+                accountName: accountName || name
+              });
+            }
+          }
+
+          syncDailyFromLedgers();
+          saveState(`แก้ไขทะเบียนคุม "${name}" แล้ว`);
+          closeAddLedgerModal();
+          renderAll();
           return;
         }
 
@@ -2015,7 +2575,6 @@
           }]
         });
 
-        const isSub = group.includes("รายได้สถานศึกษา");
         const newRow = {
           ledgerId: name,
           name,
@@ -2034,12 +2593,17 @@
           else state.dailyRows.push(newRow);
         }
 
-        if (accountNo && !state.bankChecks.some(b => b.accountNo === accountNo)) {
-          state.bankChecks.push({
-            accountNo,
-            amount: initBank,
-            accountName: accountName || name
-          });
+        if (accountNo) {
+          const existingBank = state.bankChecks.find(b => b.accountNo === accountNo);
+          if (existingBank) {
+            if (accountName) existingBank.accountName = accountName;
+          } else {
+            state.bankChecks.push({
+              accountNo,
+              amount: initBank,
+              accountName: accountName || name
+            });
+          }
         }
 
         syncDailyFromLedgers();

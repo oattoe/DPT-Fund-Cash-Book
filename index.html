@@ -946,24 +946,33 @@
         <div class="modal-body">
           <div class="form-grid">
             <div class="form-group">
-              <label for="tx-block">เดือนบัญชี</label>
-              <select id="tx-block" required></select>
-            </div>
-            <div class="form-group">
-              <label for="tx-doc">ที่เอกสาร</label>
-              <input type="text" id="tx-doc" placeholder="เช่น บจ14/2570 หรือ บร28ก...">
-            </div>
-            <div class="form-group">
               <label for="tx-day">วัน</label>
               <input type="text" id="tx-day" placeholder="เช่น 10" required>
             </div>
             <div class="form-group">
-              <label for="tx-month">เดือน (ย่อ)</label>
-              <input type="text" id="tx-month" placeholder="เช่น ธ.ค." required>
+              <label for="tx-month">เดือน</label>
+              <select id="tx-month" required>
+                <option value="ม.ค.">ม.ค. (มกราคม)</option>
+                <option value="ก.พ.">ก.พ. (กุมภาพันธ์)</option>
+                <option value="มี.ค.">มี.ค. (มีนาคม)</option>
+                <option value="เม.ย.">เม.ย. (เมษายน)</option>
+                <option value="พ.ค.">พ.ค. (พฤษภาคม)</option>
+                <option value="มิ.ย.">มิ.ย. (มิถุนายน)</option>
+                <option value="ก.ค.">ก.ค. (กรกฎาคม)</option>
+                <option value="ส.ค.">ส.ค. (สิงหาคม)</option>
+                <option value="ก.ย.">ก.ย. (กันยายน)</option>
+                <option value="ต.ค.">ต.ค. (ตุลาคม)</option>
+                <option value="พ.ย.">พ.ย. (พฤศจิกายน)</option>
+                <option value="ธ.ค.">ธ.ค. (ธันวาคม)</option>
+              </select>
             </div>
             <div class="form-group">
               <label for="tx-year">ปี (2 หลัก)</label>
               <input type="text" id="tx-year" placeholder="เช่น 69" required>
+            </div>
+            <div class="form-group">
+              <label for="tx-doc">ที่เอกสาร</label>
+              <input type="text" id="tx-doc" placeholder="เช่น บจ14/2570 หรือ บร28ก...">
             </div>
             <div class="form-group">
               <label for="tx-channel">ช่องทางเงิน</label>
@@ -999,43 +1008,6 @@
         <div class="modal-foot">
           <button type="button" class="btn btn-secondary" id="tx-cancel">ยกเลิก</button>
           <button type="submit" class="btn btn-primary">บันทึกรายการ</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Add New Period Modal -->
-  <div class="modal-backdrop" id="period-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="period-modal-title">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="period-modal-title">เปิดเดือนบัญชีใหม่</h3>
-        <button type="button" class="btn btn-secondary btn-sm" id="period-modal-close">ปิด</button>
-      </div>
-      <form id="period-form">
-        <div class="modal-body">
-          <div class="form-grid">
-            <div class="form-group full">
-              <label for="period-year-label">หัวข้อปี (พ.ศ.)</label>
-              <input type="text" id="period-year-label" value="พ.ศ.2569" required>
-            </div>
-            <div class="form-group">
-              <label for="period-day">วันที่ยอดยกมา</label>
-              <input type="text" id="period-day" placeholder="เช่น 31" required>
-            </div>
-            <div class="form-group">
-              <label for="period-month">เดือนยอดยกมา (ย่อ)</label>
-              <input type="text" id="period-month" placeholder="เช่น ธ.ค." required>
-            </div>
-            <div class="form-group">
-              <label for="period-year">ปี (2 หลัก)</label>
-              <input type="text" id="period-year" value="69" required>
-            </div>
-          </div>
-          <p style="font-size:13px; color:var(--muted); margin:10px 0 0;">ระบบจะยกยอดคงเหลือล่าสุดของทะเบียนนี้มาเป็น "ยอดคงเหลือยกมา" ให้อัตโนมัติ</p>
-        </div>
-        <div class="modal-foot">
-          <button type="button" class="btn btn-secondary" id="period-cancel">ยกเลิก</button>
-          <button type="submit" class="btn btn-primary">สร้างเดือนใหม่</button>
         </div>
       </form>
     </div>
@@ -1844,7 +1816,6 @@
             <label for="daily-as-of-date" style="font-size:13px; font-weight:600; color:var(--muted);">ณ วันที่:</label>
             <input type="date" id="daily-as-of-date" class="filter-select" value="${esc(dailyAsOfDate)}" aria-label="เลือกวันที่รายงานคงเหลือประจำวัน">
             <button type="button" class="btn btn-secondary" id="btn-daily-latest">ยอดล่าสุด</button>
-            <button type="button" class="btn btn-secondary" id="btn-sync-daily">คำนวณยอดจากทะเบียนคุม</button>
             <button type="button" class="btn ${isDailyReorderMode ? "btn-accent" : "btn-secondary"}" id="btn-toggle-daily-reorder">${isDailyReorderMode ? "เสร็จสิ้นการเรียง" : "จัดลำดับรายการ"}</button>
           `;
           document.getElementById("btn-toggle-daily-reorder").addEventListener("click", () => {
@@ -1868,11 +1839,6 @@
             saveState(`อัปเดตเป็นยอดล่าสุด ณ ${state.reportDate} แล้ว`);
             renderAll();
           });
-          document.getElementById("btn-sync-daily").addEventListener("click", () => {
-            syncDailyFromLedgers(dailyAsOfDate);
-            saveState("อัปเดตยอดรายงานคงเหลือแล้ว");
-            renderAll();
-          });
         } else {
           const ledger = state.ledgers.find(l => l.id === activeView);
           titleEl.textContent = ledger ? `${ledger.group} — ${ledger.name}` : "ทะเบียนคุม";
@@ -1885,13 +1851,11 @@
           periodSelect.innerHTML = opts;
 
           actionsEl.innerHTML = `
-            <button type="button" class="btn btn-secondary" id="btn-add-period">+ เปิดเดือนใหม่</button>
             <button type="button" class="btn btn-primary" id="btn-add-tx">+ บันทึกรายการรับ-จ่าย</button>
             <button type="button" class="btn btn-secondary" id="btn-edit-ledger">แก้ไขทะเบียนนี้</button>
             <button type="button" class="btn btn-danger" id="btn-delete-ledger">ลบทะเบียนนี้</button>
           `;
           document.getElementById("btn-add-tx").addEventListener("click", () => openTxModal(ledger.id));
-          document.getElementById("btn-add-period").addEventListener("click", () => openPeriodModal(ledger.id));
           document.getElementById("btn-edit-ledger").addEventListener("click", () => openEditLedgerModal(ledger.id));
           document.getElementById("btn-delete-ledger").addEventListener("click", () => deleteLedger(ledger.id));
         }
@@ -2231,13 +2195,62 @@
       }
 
       // Modal Helpers
+      function getTargetMonthInfo(monthShort, yearStr) {
+        const mIdx = THAI_SHORT_MONTHS.indexOf((monthShort || "").trim());
+        const month1to12 = mIdx !== -1 ? mIdx + 1 : 1;
+        let beYear = parseInt(yearStr, 10) || 69;
+        if (beYear < 100) beYear += 2500;
+        return { key: beYear * 100 + month1to12, beYear, month1to12 };
+      }
+
+      function ensureMonthBlockInAllLedgers(monthShort, yearStr) {
+        const info = getTargetMonthInfo(monthShort, yearStr);
+        let prevM = info.month1to12 - 1;
+        let prevBeYear = info.beYear;
+        if (prevM < 1) {
+          prevM = 12;
+          prevBeYear -= 1;
+        }
+        const prevLastDay = String(new Date(prevBeYear - 543, prevM, 0).getDate());
+        const prevMonthShort = THAI_SHORT_MONTHS[prevM - 1];
+        const prevYearShort = String(prevBeYear).slice(-2);
+
+        let createdNew = false;
+        state.ledgers.forEach(l => {
+          if (!l.blocks) l.blocks = [];
+          const hasBlock = l.blocks.some(b => {
+            const bInfo = getBlockKeyFromEntry(b);
+            return bInfo && bInfo.key === info.key;
+          });
+          if (!hasBlock) {
+            createdNew = true;
+            l.blocks.push({
+              yearLabel: `พ.ศ.${info.beYear}`,
+              entries: [{
+                day: prevLastDay,
+                month: prevMonthShort,
+                year: prevYearShort,
+                docNo: "",
+                desc: "ยอดคงเหลือยกมา",
+                receipt: 0, debtor: 0, expense: 0, payTotal: 0,
+                balCash: 0, balBank: 0, balGov: 0,
+                note: ""
+              }]
+            });
+            l.blocks.sort((a, b) => {
+              const ka = getBlockKeyFromEntry(a);
+              const kb = getBlockKeyFromEntry(b);
+              return (ka ? ka.key : 0) - (kb ? kb.key : 0);
+            });
+            recalcLedgerBlocks(l);
+          }
+        });
+        return { info, createdNew };
+      }
+
       function openTxModal(ledgerId, blockIdx = null, entryIdx = null) {
         const ledger = state.ledgers.find(l => l.id === ledgerId);
         if (!ledger) return;
-        const blockSelect = document.getElementById("tx-block");
-        blockSelect.innerHTML = ledger.blocks.map((b, i) => {
-          return `<option value="${i}">${esc(getBlockTitle(b))}</option>`;
-        }).join("");
 
         document.getElementById("tx-form-error").style.display = "none";
 
@@ -2245,10 +2258,8 @@
           editingTx = { ledgerId, blockIdx, entryIdx };
           const e = ledger.blocks[blockIdx].entries[entryIdx];
           document.getElementById("tx-modal-title").textContent = "แก้ไขรายการ";
-          blockSelect.value = String(blockIdx);
-          blockSelect.disabled = true;
           document.getElementById("tx-day").value = e.day;
-          document.getElementById("tx-month").value = e.month;
+          document.getElementById("tx-month").value = THAI_SHORT_MONTHS.includes((e.month || "").trim()) ? e.month.trim() : "ม.ค.";
           document.getElementById("tx-year").value = e.year;
           document.getElementById("tx-doc").value = e.docNo;
           document.getElementById("tx-desc").value = e.desc;
@@ -2260,12 +2271,15 @@
         } else {
           editingTx = { ledgerId, blockIdx: null, entryIdx: null };
           document.getElementById("tx-modal-title").textContent = `บันทึกรายการใหม่ (${ledger.name})`;
-          const defaultBlock = selectedBlockIndex === "all" ? ledger.blocks.length - 1 : Number(selectedBlockIndex);
-          blockSelect.value = String(Math.max(0, defaultBlock));
-          blockSelect.disabled = false;
+          const refIdx = selectedBlockIndex === "all" ? ledger.blocks.length - 1 : Number(selectedBlockIndex);
+          const refBlk = ledger.blocks[Math.max(0, refIdx)];
+          const refInfo = getBlockKeyFromEntry(refBlk);
+          const defMonth = refInfo ? THAI_SHORT_MONTHS[refInfo.month1to12 - 1] : "ธ.ค.";
+          const defYear = refInfo ? String(refInfo.beYear).slice(-2) : "69";
+
           document.getElementById("tx-day").value = "";
-          document.getElementById("tx-month").value = "ธ.ค.";
-          document.getElementById("tx-year").value = "69";
+          document.getElementById("tx-month").value = defMonth;
+          document.getElementById("tx-year").value = defYear;
           document.getElementById("tx-doc").value = "";
           document.getElementById("tx-desc").value = "";
           document.getElementById("tx-receipt").value = "0";
@@ -2284,11 +2298,12 @@
       document.getElementById("tx-form").addEventListener("submit", e => {
         e.preventDefault();
         const ledger = state.ledgers.find(l => l.id === editingTx.ledgerId);
-        const bIdx = Number(document.getElementById("tx-block").value);
         const receipt = parseFloat(document.getElementById("tx-receipt").value) || 0;
         const debtor = parseFloat(document.getElementById("tx-debtor").value) || 0;
         const expense = parseFloat(document.getElementById("tx-expense").value) || 0;
         const desc = document.getElementById("tx-desc").value.trim();
+        const txMonth = document.getElementById("tx-month").value.trim();
+        const txYear = document.getElementById("tx-year").value.trim();
 
         const errEl = document.getElementById("tx-form-error");
         if (!desc) {
@@ -2299,8 +2314,8 @@
 
         const payload = {
           day: document.getElementById("tx-day").value.trim(),
-          month: document.getElementById("tx-month").value.trim(),
-          year: document.getElementById("tx-year").value.trim(),
+          month: txMonth,
+          year: txYear,
           docNo: document.getElementById("tx-doc").value.trim(),
           desc,
           receipt,
@@ -2314,64 +2329,49 @@
           channel: document.getElementById("tx-channel").value
         };
 
+        let createdNewMonth = false;
         if (editingTx.entryIdx !== null) {
           const existing = ledger.blocks[editingTx.blockIdx].entries[editingTx.entryIdx];
           if (existing.desc.includes("ยอดคงเหลือยกมา")) {
             payload.balCash = existing.balCash;
             payload.balBank = existing.balBank;
             payload.balGov = existing.balGov;
+            ledger.blocks[editingTx.blockIdx].entries[editingTx.entryIdx] = payload;
+          } else {
+            const { info, createdNew } = ensureMonthBlockInAllLedgers(txMonth, txYear);
+            createdNewMonth = createdNew;
+            const targetIdx = ledger.blocks.findIndex(b => {
+              const bInfo = getBlockKeyFromEntry(b);
+              return bInfo && bInfo.key === info.key;
+            });
+            if (targetIdx === editingTx.blockIdx) {
+              ledger.blocks[editingTx.blockIdx].entries[editingTx.entryIdx] = payload;
+            } else {
+              ledger.blocks[editingTx.blockIdx].entries.splice(editingTx.entryIdx, 1);
+              ledger.blocks[targetIdx].entries.push(payload);
+              if (selectedBlockIndex !== "all") selectedBlockIndex = String(targetIdx);
+            }
           }
-          ledger.blocks[editingTx.blockIdx].entries[editingTx.entryIdx] = payload;
         } else {
-          ledger.blocks[bIdx].entries.push(payload);
+          const { info, createdNew } = ensureMonthBlockInAllLedgers(txMonth, txYear);
+          createdNewMonth = createdNew;
+          const targetIdx = ledger.blocks.findIndex(b => {
+            const bInfo = getBlockKeyFromEntry(b);
+            return bInfo && bInfo.key === info.key;
+          });
+          ledger.blocks[targetIdx].entries.push(payload);
+          if (selectedBlockIndex !== "all") selectedBlockIndex = String(targetIdx);
         }
 
         recalcLedgerBlocks(ledger);
         syncDailyFromLedgers();
-        saveState("บันทึกรายการแล้ว");
+        saveState(createdNewMonth ? "เปิดตารางเดือนใหม่ทุกทะเบียนคุมและบันทึกรายการแล้ว" : "บันทึกรายการแล้ว");
         closeTxModal();
         renderAll();
       });
 
       document.getElementById("tx-modal-close").addEventListener("click", closeTxModal);
       document.getElementById("tx-cancel").addEventListener("click", closeTxModal);
-
-      // Period Modal
-      function openPeriodModal(ledgerId) {
-        document.getElementById("period-form").dataset.ledgerId = ledgerId;
-        document.getElementById("period-day").value = "31";
-        document.getElementById("period-month").value = "ธ.ค.";
-        document.getElementById("period-year").value = "69";
-        document.getElementById("period-modal-backdrop").classList.add("open");
-      }
-      function closePeriodModal() {
-        document.getElementById("period-modal-backdrop").classList.remove("open");
-      }
-      document.getElementById("period-form").addEventListener("submit", e => {
-        e.preventDefault();
-        const ledgerId = e.target.dataset.ledgerId;
-        const ledger = state.ledgers.find(l => l.id === ledgerId);
-        const bal = getLedgerLatestBalance(ledger);
-        ledger.blocks.push({
-          yearLabel: document.getElementById("period-year-label").value.trim(),
-          entries: [{
-            day: document.getElementById("period-day").value.trim(),
-            month: document.getElementById("period-month").value.trim(),
-            year: document.getElementById("period-year").value.trim(),
-            docNo: "",
-            desc: "ยอดคงเหลือยกมา",
-            receipt: 0, debtor: 0, expense: 0, payTotal: 0,
-            balCash: bal.cash, balBank: bal.bank, balGov: bal.gov,
-            note: ""
-          }]
-        });
-        selectedBlockIndex = String(ledger.blocks.length - 1);
-        saveState("เปิดงวดบัญชีใหม่แล้ว");
-        closePeriodModal();
-        renderAll();
-      });
-      document.getElementById("period-modal-close").addEventListener("click", closePeriodModal);
-      document.getElementById("period-cancel").addEventListener("click", closePeriodModal);
 
       // Settings Modal
       function openSettingsModal() {

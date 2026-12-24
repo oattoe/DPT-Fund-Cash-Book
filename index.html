@@ -586,12 +586,14 @@
       }
       .print-ledger-page {
         page: ledger-page;
-        page-break-before: always;
-        break-before: page;
         width: 273mm !important;
         max-width: none !important;
         margin: 0 auto;
         box-sizing: border-box;
+      }
+      .print-ledger-page + .print-ledger-page {
+        page-break-before: always;
+        break-before: page;
       }
       .print-ledger-page .table-wrap {
         width: 273mm !important;
@@ -940,13 +942,8 @@
               <label for="pm-month-select">เลือกเดือนที่ต้องการพิมพ์</label>
               <select id="pm-month-select" required></select>
             </div>
-            <div class="form-group full">
-              <label for="pm-report-date">วันที่รายงานเงินคงเหลือประจำวัน (วันทำการสุดท้ายของเดือน)</label>
-              <input type="date" id="pm-report-date" required>
-              <small id="pm-date-preview" style="color:var(--muted); margin-top:4px;"></small>
-            </div>
           </div>
-          <p style="font-size:13px; color:var(--muted); margin:12px 0 0;">ระบบจะจัดหน้ารายงานเงินคงเหลือประจำวัน (แนวตั้ง) เป็นหน้าแรก โดยดึงยอดคงเหลือ ณ วันที่ที่กรอก ตามด้วยทะเบียนคุมทุกหมวดของเดือนที่เลือกเรียงต่อกันเป็นไฟล์เดียว</p>
+          <p style="font-size:13px; color:var(--muted); margin:12px 0 0;">ระบบจะจัดหน้าทะเบียนคุมทุกหมวดของเดือนที่เลือก (แนวนอน) เรียงต่อกันเป็นไฟล์เดียว</p>
         </div>
         <div class="modal-foot">
           <button type="button" class="btn btn-secondary" id="pm-cancel">ยกเลิก</button>
@@ -1811,19 +1808,6 @@
         return { key: beYear * 100 + activeM, beYear, month1to12: activeM, label: `เดือน${THAI_FULL_MONTHS[activeM - 1]} พ.ศ. ${beYear}` };
       }
 
-      function defaultIsoDateForMonth(beYear, month1to12) {
-        const gy = beYear - 543;
-        const lastDay = new Date(gy, month1to12, 0).getDate();
-        const mm = String(month1to12).padStart(2, "0");
-        const dd = String(lastDay).padStart(2, "0");
-        return `${gy}-${mm}-${dd}`;
-      }
-
-      function updatePmDatePreview() {
-        const val = document.getElementById("pm-report-date").value;
-        document.getElementById("pm-date-preview").textContent = val ? `หัวรายงาน: ประจำ ${formatThaiFullDate(val)}` : "";
-      }
-
       function openPrintMonthModal() {
         const monthMap = new Map();
         state.ledgers.forEach(l => {
@@ -1836,13 +1820,10 @@
         });
         const sorted = Array.from(monthMap.values()).sort((a, b) => a.key - b.key);
         const sel = document.getElementById("pm-month-select");
-        sel.innerHTML = sorted.map(m => `<option value="${m.key}" data-year="${m.beYear}" data-month="${m.month1to12}">${esc(m.label)}</option>`).join("");
+        sel.innerHTML = sorted.map(m => `<option value="${m.key}">${esc(m.label)}</option>`).join("");
         if (sorted.length > 0) {
-          const last = sorted[sorted.length - 1];
-          sel.value = String(last.key);
-          document.getElementById("pm-report-date").value = defaultIsoDateForMonth(last.beYear, last.month1to12);
+          sel.value = String(sorted[sorted.length - 1].key);
         }
-        updatePmDatePreview();
         document.getElementById("print-month-modal-backdrop").classList.add("open");
       }
 
@@ -1856,16 +1837,6 @@
       });
       document.getElementById("pm-modal-close").addEventListener("click", closePrintMonthModal);
       document.getElementById("pm-cancel").addEventListener("click", closePrintMonthModal);
-      document.getElementById("pm-report-date").addEventListener("input", updatePmDatePreview);
-      document.getElementById("pm-month-select").addEventListener("change", e => {
-        const opt = e.target.selectedOptions[0];
-        if (opt) {
-          const beY = parseInt(opt.dataset.year, 10);
-          const m = parseInt(opt.dataset.month, 10);
-          document.getElementById("pm-report-date").value = defaultIsoDateForMonth(beY, m);
-          updatePmDatePreview();
-        }
-      });
 
       function buildDailyReportMarkup(reportDateStr, rowsArr, bankChecksArr) {
         const sumCash = rowsArr.reduce((s, r) => s + (Number(r.cash) || 0), 0);
@@ -2084,37 +2055,8 @@
       document.getElementById("print-month-form").addEventListener("submit", e => {
         e.preventDefault();
         const targetKey = Number(document.getElementById("pm-month-select").value);
-        const isoDate = document.getElementById("pm-report-date").value;
-        const reportDateStr = formatThaiFullDate(isoDate);
 
-        // Compute balances as of isoDate without mutating active screen state
-        const ledgerMap = {};
-        state.ledgers.forEach(l => {
-          ledgerMap[l.id] = getLedgerBalanceAsOf(l, isoDate);
-        });
-        const tempRows = clone(state.dailyRows);
-        tempRows.forEach(row => {
-          const matchedLedgerId = row.ledgerId || Object.keys(LEDGER_TO_DAILY_MAP).find(k => LEDGER_TO_DAILY_MAP[k] === row.name);
-          if (matchedLedgerId && ledgerMap[matchedLedgerId]) {
-            const b = ledgerMap[matchedLedgerId];
-            row.cash = b.cash;
-            row.bank = b.bank;
-            row.gov = b.gov;
-            row.total = b.total;
-          }
-        });
-        const accSums = {};
-        tempRows.forEach(r => {
-          if (r.accountNo) {
-            accSums[r.accountNo] = Math.round(((accSums[r.accountNo] || 0) + (Number(r.bank) || 0)) * 100) / 100;
-          }
-        });
-        const tempBankChecks = clone(state.bankChecks);
-        tempBankChecks.forEach(bc => {
-          bc.amount = accSums[bc.accountNo] !== undefined ? accSums[bc.accountNo] : 0;
-        });
-
-        let bundleHtml = `<div class="print-daily-page paper-card">${buildDailyReportMarkup(reportDateStr, tempRows, tempBankChecks)}</div>`;
+        let bundleHtml = "";
         state.ledgers.forEach(l => {
           const blk = (l.blocks || []).find(b => {
             const info = getBlockKeyFromEntry(b);

@@ -539,7 +539,8 @@
     @page portrait-page { size: A4 portrait; margin: 12mm; }
     @page ledger-page { size: A4 landscape; margin: 10mm; }
     @media print {
-      body {
+      html, body {
+        width: 100%;
         background: #ffffff;
         color: #000000;
         font-size: 12pt;
@@ -553,9 +554,14 @@
       }
       .shell {
         display: block;
+        width: 100%;
         max-width: 100%;
         padding: 0;
         margin: 0;
+      }
+      .main-area,
+      #print-bundle-container {
+        width: 100%;
       }
       .paper-card {
         border: none;
@@ -570,15 +576,29 @@
       }
       .print-daily-page {
         page: portrait-page;
+        width: 100%;
       }
       .print-ledger-page {
         page: ledger-page;
         page-break-before: always;
         break-before: page;
-        page-break-inside: avoid;
+        width: 277mm;
+        min-width: 100%;
+        box-sizing: border-box;
+      }
+      .print-ledger-page .table-wrap,
+      .print-ledger-page table.gov-table {
+        width: 100% !important;
       }
       .table-wrap { overflow: visible; }
-      table.gov-table { font-size: 10.5pt; }
+      table.gov-table {
+        width: 100%;
+        font-size: 10.5pt;
+      }
+      table.gov-table tr {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
       table.gov-table th,
       table.gov-table td {
         border: 1px solid #000000;

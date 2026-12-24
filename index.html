@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="about:invalid#zPythonSafez"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -609,6 +609,15 @@
         word-wrap: break-word;
         overflow-wrap: break-word;
       }
+      body.printing-ledger #paper-content {
+        width: 273mm !important;
+        max-width: none !important;
+        margin: 0 auto;
+      }
+      body.printing-ledger #paper-content table.gov-table {
+        width: 100% !important;
+        font-size: 9.5pt;
+      }
       .table-wrap { overflow: visible; }
       table.gov-table {
         width: 100%;
@@ -625,6 +634,51 @@
       }
       table.gov-table th { background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .total-row td { background: #f3f4f6 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .daily-print-wrap .doc-header { margin-bottom: 8px; }
+      .daily-print-wrap .doc-header h2 { font-size: 14pt; margin-bottom: 2px; }
+      .daily-print-wrap .doc-header p { font-size: 10.5pt; margin: 1px 0; }
+      .daily-print-wrap .table-wrap { margin-bottom: 8px; }
+      .daily-print-wrap table.gov-table { font-size: 9pt; }
+      .daily-print-wrap table.daily-main-table { table-layout: fixed !important; width: 100% !important; }
+      .daily-print-wrap table.daily-main-table th:nth-child(1) { width: 44% !important; }
+      .daily-print-wrap table.daily-main-table th:nth-child(2),
+      .daily-print-wrap table.daily-main-table th:nth-child(3),
+      .daily-print-wrap table.daily-main-table th:nth-child(4),
+      .daily-print-wrap table.daily-main-table th:nth-child(5) { width: 14% !important; }
+      .daily-print-wrap table.gov-table th,
+      .daily-print-wrap table.gov-table td { padding: 2px 5px; line-height: 1.25; }
+      .daily-print-wrap .sig-section {
+        margin-top: 10px;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        font-size: 9.5pt;
+      }
+      .daily-print-wrap .sig-box { line-height: 1.4; }
+      .daily-print-wrap .sig-line { margin-top: 16px; margin-bottom: 2px; }
+      .daily-print-wrap .committee-box {
+        margin-top: 10px;
+        padding-top: 8px;
+        font-size: 9.5pt;
+        line-height: 1.4;
+      }
+      .daily-print-wrap .committee-sigs {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 16px;
+      }
+      .daily-print-wrap .bank-box {
+        page-break-before: always;
+        break-before: page;
+        border: none;
+        background: transparent;
+        padding: 0;
+        margin-top: 0;
+      }
+      .daily-print-wrap .bank-box h3 {
+        font-size: 13pt;
+        text-align: center;
+        margin-bottom: 10px;
+      }
       .block-card {
         page-break-inside: avoid;
         border-bottom: none;
@@ -916,6 +970,10 @@
             <div class="form-group" id="al-init-bank-group">
               <label for="al-init-bank">ยอดคงเหลือยกมา - เงินฝากธนาคาร (บาท)</label>
               <input type="number" step="0.01" id="al-init-bank" value="0">
+            </div>
+            <div class="form-group full" style="flex-direction:row; align-items:center; gap:8px; margin-top:4px;">
+              <input type="checkbox" id="al-show-daily" style="width:auto;" checked>
+              <label for="al-show-daily" style="margin:0; font-weight:500; color:var(--ink); cursor:pointer;">แสดงในรายงานเงินคงเหลือประจำวัน</label>
             </div>
           </div>
           <div class="form-error" id="al-form-error"></div>
@@ -1347,37 +1405,40 @@
               <td class="num">${fmtCell(r.bank)}</td>
               <td class="num">${fmtCell(r.gov)}</td>
               <td class="num"><strong>${fmt(r.total)}</strong></td>
-              <td class="center">${esc(r.accountNo) || "-"}</td>
+              <td class="center no-print">${esc(r.accountNo) || "-"}</td>
             </tr>
           `;
         });
 
-        let bankRowsHtml = state.bankChecks.map(b => `
+        let bankRowsHtml = state.bankChecks.map((b, idx) => `
           <tr>
             <td class="center">${esc(b.accountNo)}</td>
             <td>${esc(b.accountName)}</td>
             <td class="num"><strong>${fmt(b.amount)}</strong></td>
+            <td class="center no-print">
+              <button type="button" class="btn btn-danger btn-sm btn-del-bank" data-idx="${idx}">ลบ</button>
+            </td>
           </tr>
         `).join("");
 
         paper.innerHTML = `
-          <div class="doc-header">
-            <h2>${esc(state.schoolName)}</h2>
-            <p><strong>รายงานเงินคงเหลือประจำวัน</strong></p>
-            <p>ประจำ ${esc(state.reportDate)}</p>
-          </div>
+          <div class="daily-print-wrap">
+            <div class="doc-header">
+              <h2>${esc(state.schoolName)}</h2>
+              <p><strong>รายงานเงินคงเหลือประจำวัน</strong></p>
+              <p>ประจำ ${esc(state.reportDate)}</p>
+            </div>
 
-          <div class="daily-grid">
             <div class="table-wrap">
-              <table class="gov-table">
+              <table class="gov-table daily-main-table">
                 <thead>
                   <tr>
                     <th style="min-width:260px;">รายการ</th>
-                    <th style="width:110px;">เงินสด</th>
-                    <th style="width:130px;">เงินฝากธนาคาร</th>
-                    <th style="width:140px;">เงินฝาก<br>ส่วนราชการผู้เบิก</th>
-                    <th style="width:130px;">รวม</th>
-                    <th style="width:130px;">เลขที่บัญชี</th>
+                    <th style="width:135px;">เงินสด</th>
+                    <th style="width:135px;">เงินฝากธนาคาร</th>
+                    <th style="width:135px;">เงินฝาก<br>ส่วนราชการผู้เบิก</th>
+                    <th style="width:135px;">รวม</th>
+                    <th class="no-print" style="width:130px;">เลขที่บัญชี</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -1388,14 +1449,43 @@
                     <td class="num">${fmt(sumBank)}</td>
                     <td class="num">${fmt(sumGov)}</td>
                     <td class="num">${fmt(sumTotal)}</td>
-                    <td></td>
+                    <td class="no-print"></td>
                   </tr>
                 </tbody>
               </table>
             </div>
 
-            <div class="bank-box">
-              <h3>ตรวจสอบบัญชีธนาคาร</h3>
+            <div class="sig-section">
+              <div class="sig-box">
+                <div class="sig-line">ลงชื่อ ............................................... ผู้จัดทำรายงาน</div>
+                <div>(${esc(state.preparerName)})</div>
+                <div>${esc(state.preparerRole)}</div>
+              </div>
+              <div class="sig-box">
+                <div class="sig-line">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
+                <div>(${esc(state.directorName)})</div>
+                <div style="white-space:pre-line;">${esc(state.directorRole)}</div>
+              </div>
+            </div>
+
+            <div class="committee-box">
+              <div>คณะกรรมการเก็บรักษาเงินได้ตรวจนับเงินสดคงเหลือประจำวัน และเอกสารแทนตัวเงินถูกต้องตามรายการข้างต้น และได้นำเงินสดเอกสารตัวแทนเงิน เก็บรักษาไว้ในตู้นิรภัยเป็นที่เรียบร้อยแล้ว</div>
+              <div class="committee-sigs">
+                <div>...............................................<br>กรรมการ</div>
+                <div>...............................................<br>กรรมการ</div>
+                <div>...............................................<br>กรรมการ</div>
+              </div>
+              <div style="margin-top:16px;">
+                <div>ข้าพเจ้า/ ผู้ได้รับมอบหมาย ได้รับเงินสดและเอกสารแทนตัวเงินตามรายการข้างต้นแล้วเมื่อ ...............................................</div>
+                <div class="sig-section" style="margin-top:12px;">
+                  <div class="sig-box">ลงชื่อ ............................................... ผู้รับเงิน</div>
+                  <div class="sig-box">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bank-box" style="margin-top:24px;">
+              <h3>ตรวจสอบบัญชีธนาคาร (${esc(state.schoolName)} — ประจำ ${esc(state.reportDate)})</h3>
               <div class="table-wrap" style="margin-bottom:0;">
                 <table class="gov-table">
                   <thead>
@@ -1403,6 +1493,7 @@
                       <th style="width:160px;">เลขบัญชี</th>
                       <th>ชื่อบัญชี</th>
                       <th style="width:160px;">ยอดเงิน (บาท)</th>
+                      <th class="no-print" style="width:70px;">จัดการ</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -1410,42 +1501,27 @@
                     <tr class="total-row">
                       <td colspan="2" class="center">รวมยอดเงินฝากธนาคาร</td>
                       <td class="num">${fmt(bankCheckTotal)}</td>
+                      <td class="no-print"></td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
           </div>
-
-          <div class="sig-section">
-            <div class="sig-box">
-              <div class="sig-line">ลงชื่อ ............................................... ผู้จัดทำรายงาน</div>
-              <div>(${esc(state.preparerName)})</div>
-              <div>${esc(state.preparerRole)}</div>
-            </div>
-            <div class="sig-box">
-              <div class="sig-line">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
-              <div>(${esc(state.directorName)})</div>
-              <div style="white-space:pre-line;">${esc(state.directorRole)}</div>
-            </div>
-          </div>
-
-          <div class="committee-box">
-            <div>คณะกรรมการเก็บรักษาเงินได้ตรวจนับเงินสดคงเหลือประจำวัน และเอกสารแทนตัวเงินถูกต้องตามรายการข้างต้น และได้นำเงินสดเอกสารตัวแทนเงิน เก็บรักษาไว้ในตู้นิรภัยเป็นที่เรียบร้อยแล้ว</div>
-            <div class="committee-sigs">
-              <div>...............................................<br>กรรมการ</div>
-              <div>...............................................<br>กรรมการ</div>
-              <div>...............................................<br>กรรมการ</div>
-            </div>
-            <div style="margin-top:24px;">
-              <div>ข้าพเจ้า/ ผู้ได้รับมอบหมาย ได้รับเงินสดและเอกสารแทนตัวเงินตามรายการข้างต้นแล้วเมื่อ ...............................................</div>
-              <div class="sig-section" style="margin-top:16px;">
-                <div class="sig-box">ลงชื่อ ............................................... ผู้รับเงิน</div>
-                <div class="sig-box">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
-              </div>
-            </div>
-          </div>
         `;
+
+        paper.querySelectorAll(".btn-del-bank").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.dataset.idx);
+            const bank = state.bankChecks[idx];
+            if (!bank) return;
+            openConfirm(`ต้องการลบบัญชี "${bank.accountNo} (${bank.accountName})" ออกจากตารางตรวจสอบบัญชีธนาคารใช่หรือไม่?`, () => {
+              state.bankChecks.splice(idx, 1);
+              saveState(`ลบบัญชี "${bank.accountNo}" แล้ว`);
+              renderAll();
+            });
+          });
+        });
       }
 
       function renderLedger() {
@@ -1787,9 +1863,36 @@
         printDropdown.classList.remove("open");
       });
 
+      function setPrintOrientation(orientation) {
+        let styleEl = document.getElementById("dynamic-print-page-style");
+        if (!styleEl) {
+          styleEl = document.createElement("style");
+          styleEl.id = "dynamic-print-page-style";
+          document.head.appendChild(styleEl);
+        }
+        styleEl.textContent = `@page { size: A4 ${orientation}; margin: 10mm 12mm; }`;
+      }
+
       document.getElementById("btn-print-current").addEventListener("click", () => {
         printDropdown.classList.remove("open");
         document.body.classList.remove("printing-month");
+        if (activeView === "daily") {
+          document.body.classList.remove("printing-ledger");
+          setPrintOrientation("portrait");
+        } else {
+          document.body.classList.add("printing-ledger");
+          setPrintOrientation("landscape");
+        }
+        const cleanupCurrent = () => {
+          document.body.classList.remove("printing-ledger");
+          window.removeEventListener("pointerdown", cleanupCurrent);
+          window.removeEventListener("keydown", cleanupCurrent);
+        };
+        window.addEventListener("afterprint", cleanupCurrent, { once: true });
+        setTimeout(() => {
+          window.addEventListener("pointerdown", cleanupCurrent, { once: true });
+          window.addEventListener("keydown", cleanupCurrent, { once: true });
+        }, 500);
         window.print();
       });
 
@@ -2070,7 +2173,9 @@
         const container = document.getElementById("print-bundle-container");
         container.innerHTML = bundleHtml;
         closePrintMonthModal();
+        document.body.classList.remove("printing-ledger");
         document.body.classList.add("printing-month");
+        setPrintOrientation("landscape");
 
         const cleanup = () => {
           document.body.classList.remove("printing-month");
@@ -2142,6 +2247,38 @@
         dailyAoa.push(["", state.directorRole]);
 
         const wsDaily = XLSX.utils.aoa_to_sheet(dailyAoa);
+        wsDaily["!cols"] = [
+          { wch: 48 }, // รายการ
+          { wch: 15 }, // เงินสด
+          { wch: 16 }, // เงินฝากธนาคาร
+          { wch: 18 }, // เงินฝากส่วนราชการฯ
+          { wch: 16 }, // รวม
+          { wch: 3 },
+          { wch: 3 },
+          { wch: 16 }, // เลขที่บัญชี
+          { wch: 3 },
+          { wch: 3 },
+          { wch: 3 },
+          { wch: 16 }, // ตรวจสอบบัญชี: เลขบัญชี
+          { wch: 16 }, // ยอดเงิน
+          { wch: 24 }  // ชื่อบัญชี
+        ];
+        wsDaily["!merges"] = [
+          { s: { r: 0, c: 0 }, e: { r: 0, c: 4 } },
+          { s: { r: 1, c: 0 }, e: { r: 1, c: 4 } },
+          { s: { r: 2, c: 0 }, e: { r: 2, c: 4 } },
+          { s: { r: 5, c: 11 }, e: { r: 5, c: 13 } }
+        ];
+        // Format currency cells in Daily sheet
+        const dailyRange = XLSX.utils.decode_range(wsDaily["!ref"] || "A1:N1");
+        for (let R = 4; R <= dailyRange.e.r; R++) {
+          [1, 2, 3, 4, 12].forEach(C => {
+            const addr = XLSX.utils.encode_cell({ r: R, c: C });
+            if (wsDaily[addr] && typeof wsDaily[addr].v === "number") {
+              wsDaily[addr].z = "#,##0.00";
+            }
+          });
+        }
         XLSX.utils.book_append_sheet(wb, wsDaily, "รายงานคงเหลือประจำวัน");
 
         // 2. Ledger Sheets
@@ -2155,12 +2292,29 @@
           usedSheetNames.add(sname);
 
           const aoa = [];
-          l.blocks.forEach(blk => {
+          const merges = [];
+          l.blocks.forEach((blk, bIdx) => {
+            if (bIdx > 0) aoa.push([]);
+            const baseR = aoa.length;
             aoa.push([l.group]);
             aoa.push([l.category]);
-            aoa.push([]);
+            aoa.push([getBlockTitle(blk)]);
             aoa.push([blk.yearLabel, "", "", "ที่เอกสาร", "รายการ", "รับ", "จ่าย", "", "", "คงเหลือ", "", "", "หมายเหตุ"]);
             aoa.push(["วัน", "เดือน", "ปี", "", "", "", "ลูกหนี้", "ค่าใช้จ่าย", "รวม", "เงินสด", "เงินฝากธนาคาร", "เงินฝากส่วนราชการผู้เบิก", ""]);
+
+            merges.push(
+              { s: { r: baseR, c: 0 }, e: { r: baseR, c: 12 } },
+              { s: { r: baseR + 1, c: 0 }, e: { r: baseR + 1, c: 12 } },
+              { s: { r: baseR + 2, c: 0 }, e: { r: baseR + 2, c: 12 } },
+              { s: { r: baseR + 3, c: 0 }, e: { r: baseR + 3, c: 2 } },
+              { s: { r: baseR + 3, c: 3 }, e: { r: baseR + 4, c: 3 } },
+              { s: { r: baseR + 3, c: 4 }, e: { r: baseR + 4, c: 4 } },
+              { s: { r: baseR + 3, c: 5 }, e: { r: baseR + 4, c: 5 } },
+              { s: { r: baseR + 3, c: 6 }, e: { r: baseR + 3, c: 8 } },
+              { s: { r: baseR + 3, c: 9 }, e: { r: baseR + 3, c: 11 } },
+              { s: { r: baseR + 3, c: 12 }, e: { r: baseR + 4, c: 12 } }
+            );
+
             let sRec = 0, sDeb = 0, sExp = 0;
             let lastB = { balCash: 0, balBank: 0, balGov: 0 };
             blk.entries.forEach(e => {
@@ -2183,6 +2337,7 @@
                 e.note || ""
               ]);
             });
+            const totalR = aoa.length;
             aoa.push([
               "รวมทั้งสิ้น", "", "", "", "",
               Math.round(sRec * 100) / 100,
@@ -2194,8 +2349,35 @@
               Number(lastB.balGov) || 0,
               ""
             ]);
+            merges.push({ s: { r: totalR, c: 0 }, e: { r: totalR, c: 4 } });
           });
+
           const ws = XLSX.utils.aoa_to_sheet(aoa);
+          ws["!cols"] = [
+            { wch: 6 },  // วัน
+            { wch: 8 },  // เดือน
+            { wch: 6 },  // ปี
+            { wch: 16 }, // ที่เอกสาร
+            { wch: 44 }, // รายการ
+            { wch: 14 }, // รับ
+            { wch: 13 }, // ลูกหนี้
+            { wch: 14 }, // ค่าใช้จ่าย
+            { wch: 14 }, // รวม
+            { wch: 13 }, // เงินสด
+            { wch: 16 }, // เงินฝากธนาคาร
+            { wch: 18 }, // เงินฝากส่วนราชการฯ
+            { wch: 18 }  // หมายเหตุ
+          ];
+          ws["!merges"] = merges;
+          const range = XLSX.utils.decode_range(ws["!ref"] || "A1:M1");
+          for (let R = 0; R <= range.e.r; R++) {
+            for (let C = 5; C <= 11; C++) {
+              const addr = XLSX.utils.encode_cell({ r: R, c: C });
+              if (ws[addr] && typeof ws[addr].v === "number") {
+                ws[addr].z = "#,##0.00";
+              }
+            }
+          }
           XLSX.utils.book_append_sheet(wb, ws, sname);
         });
 
@@ -2453,6 +2635,7 @@
         document.getElementById("al-account-no").value = "";
         document.getElementById("al-account-name").value = "";
         document.getElementById("al-init-bank").value = "0";
+        document.getElementById("al-show-daily").checked = true;
         document.getElementById("add-ledger-modal-backdrop").classList.add("open");
       }
 
@@ -2477,6 +2660,7 @@
         document.getElementById("al-name").value = ledger.name;
         document.getElementById("al-account-no").value = accNo || "";
         document.getElementById("al-account-name").value = matchedBank ? matchedBank.accountName : "";
+        document.getElementById("al-show-daily").checked = Boolean(matchedRow);
         document.getElementById("add-ledger-modal-backdrop").classList.add("open");
       }
 
@@ -2508,6 +2692,7 @@
         }
 
         const isSub = group.includes("รายได้สถานศึกษา");
+        const showInDaily = document.getElementById("al-show-daily").checked;
 
         if (editingLedgerId !== null) {
           const ledger = state.ledgers.find(l => l.id === editingLedgerId);
@@ -2520,12 +2705,36 @@
           ledger.category = `ประเภท ${name}`;
           ledger.accountNo = accountNo;
 
-          const matchedRow = state.dailyRows.find(r => r.ledgerId === ledger.id || r.name === mappedName || r.name === oldName);
-          if (matchedRow) {
-            matchedRow.ledgerId = ledger.id;
-            matchedRow.name = name;
-            matchedRow.isSub = isSub;
-            matchedRow.accountNo = accountNo;
+          const matchedIdx = state.dailyRows.findIndex(r => r.ledgerId === ledger.id || r.name === mappedName || r.name === oldName);
+          if (showInDaily) {
+            if (matchedIdx !== -1) {
+              const matchedRow = state.dailyRows[matchedIdx];
+              matchedRow.ledgerId = ledger.id;
+              matchedRow.name = name;
+              matchedRow.isSub = isSub;
+              matchedRow.accountNo = accountNo;
+            } else {
+              const bal = getLedgerLatestBalance(ledger);
+              const newRow = {
+                ledgerId: ledger.id,
+                name,
+                isSub,
+                cash: bal.cash,
+                bank: bal.bank,
+                gov: bal.gov,
+                total: bal.total,
+                accountNo
+              };
+              if (isSub) {
+                state.dailyRows.push(newRow);
+              } else {
+                const firstSubIdx = state.dailyRows.findIndex(r => r.isSub);
+                if (firstSubIdx !== -1) state.dailyRows.splice(firstSubIdx, 0, newRow);
+                else state.dailyRows.push(newRow);
+              }
+            }
+          } else if (matchedIdx !== -1) {
+            state.dailyRows.splice(matchedIdx, 1);
           }
 
           if (accountNo) {
@@ -2574,22 +2783,24 @@
           }]
         });
 
-        const newRow = {
-          ledgerId: name,
-          name,
-          isSub,
-          cash: 0,
-          bank: initBank,
-          gov: 0,
-          total: initBank,
-          accountNo
-        };
-        if (isSub) {
-          state.dailyRows.push(newRow);
-        } else {
-          const firstSubIdx = state.dailyRows.findIndex(r => r.isSub);
-          if (firstSubIdx !== -1) state.dailyRows.splice(firstSubIdx, 0, newRow);
-          else state.dailyRows.push(newRow);
+        if (showInDaily) {
+          const newRow = {
+            ledgerId: name,
+            name,
+            isSub,
+            cash: 0,
+            bank: initBank,
+            gov: 0,
+            total: initBank,
+            accountNo
+          };
+          if (isSub) {
+            state.dailyRows.push(newRow);
+          } else {
+            const firstSubIdx = state.dailyRows.findIndex(r => r.isSub);
+            if (firstSubIdx !== -1) state.dailyRows.splice(firstSubIdx, 0, newRow);
+            else state.dailyRows.push(newRow);
+          }
         }
 
         if (accountNo) {

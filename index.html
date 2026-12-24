@@ -2074,10 +2074,15 @@
 
         const cleanup = () => {
           document.body.classList.remove("printing-month");
+          window.removeEventListener("pointerdown", cleanup);
+          window.removeEventListener("keydown", cleanup);
         };
         window.addEventListener("afterprint", cleanup, { once: true });
+        setTimeout(() => {
+          window.addEventListener("pointerdown", cleanup, { once: true });
+          window.addEventListener("keydown", cleanup, { once: true });
+        }, 500);
         window.print();
-        setTimeout(cleanup, 1500);
       });
 
       // Export Excel (.xlsx)

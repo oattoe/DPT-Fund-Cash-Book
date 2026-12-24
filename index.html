@@ -47,10 +47,9 @@
       color: var(--brand-ink);
       padding: 12px 24px;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -87,7 +86,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-end;
       gap: 8px;
+      width: 100%;
     }
     .save-status {
       font-size: 13px;
@@ -252,8 +253,8 @@
       box-shadow: var(--shadow);
       overflow: hidden;
       position: sticky;
-      top: 76px;
-      max-height: calc(100vh - 96px);
+      top: 124px;
+      max-height: calc(100vh - 144px);
       display: flex;
       flex-direction: column;
     }
@@ -349,10 +350,9 @@
       padding: 14px 18px;
       box-shadow: var(--shadow);
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
     }
     .toolbar-left {
       display: flex;
@@ -364,7 +364,9 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: flex-end;
       gap: 8px;
+      width: 100%;
     }
     .filter-select {
       font: inherit;

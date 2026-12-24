@@ -1220,7 +1220,7 @@
         <h3 id="confirm-title">ยืนยันการดำเนินการ</h3>
       </div>
       <div class="modal-body">
-        <p id="confirm-message" style="margin:0;"></p>
+        <p id="confirm-message" style="margin:0; white-space:pre-line; line-height:1.6;"></p>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-secondary" id="confirm-no">ยกเลิก</button>
@@ -2170,10 +2170,28 @@
             if (!blk || ledger.blocks.length <= 1) return;
             const blockTitle = getBlockTitle(blk);
             const blockInfo = getBlockKeyFromEntry(blk);
-            const txCount = (blk.entries || []).filter(e => !e.desc.includes("ยอดคงเหลือยกมา")).length;
-            const msg = txCount > 0
-              ? `ตาราง "${blockTitle}" มีรายการรับ-จ่ายอยู่ ${txCount} รายการ ต้องการลบเดือนนี้ออกจากทุกทะเบียนคุมใช่หรือไม่?`
-              : `ต้องการลบตาราง "${blockTitle}" ออกจากทุกทะเบียนคุมใช่หรือไม่?`;
+            const affectedLedgers = [];
+            state.ledgers.forEach(l => {
+              let targetBlk = null;
+              if (blockInfo) {
+                targetBlk = (l.blocks || []).find(b => {
+                  const info = getBlockKeyFromEntry(b);
+                  return info && info.key === blockInfo.key;
+                });
+              } else if (l.id === ledger.id) {
+                targetBlk = blk;
+              }
+              if (targetBlk) {
+                const count = (targetBlk.entries || []).filter(e => !e.desc.includes("ยอดคงเหลือยกมา")).length;
+                if (count > 0) {
+                  affectedLedgers.push({ name: l.name, count });
+                }
+              }
+            });
+            const totalTx = affectedLedgers.reduce((s, a) => s + a.count, 0);
+            const msg = affectedLedgers.length > 0
+              ? `คำเตือน: ตาราง "${blockTitle}" มีรายการรับ-จ่ายค้างอยู่ทั้งหมด ${totalTx} รายการ ใน ${affectedLedgers.length} ทะเบียนคุม:\n• ${affectedLedgers.map(a => `${a.name} (${a.count} รายการ)`).join("\n• ")}\n\nต้องการลบเดือนนี้ออกจากทุกทะเบียนคุมใช่หรือไม่?`
+              : `ต้องการลบตาราง "${blockTitle}" ออกจากทุกทะเบียนคุมใช่หรือไม่? (ไม่พบรายการรับ-จ่ายค้างอยู่ในทะเบียนคุมใด)`;
             openConfirm(msg, () => {
               state.ledgers.forEach(l => {
                 if (!l.blocks || l.blocks.length <= 1) return;
@@ -3613,7 +3631,10 @@
         renderAll();
       });
 
-      if (dataNotice) setStatus(dataNotice);
+      if (dataNotice) {
+        setStatus(dataNotice);
+        unlockApp();
+      }
       renderAll();
     })();
   </script>

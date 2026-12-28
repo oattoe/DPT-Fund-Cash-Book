@@ -460,11 +460,23 @@
 
     /* Signature blocks */
     .sig-section {
-      margin-top: 28px;
+      margin-top: 24px;
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 24px;
       font-size: 14px;
+    }
+    .sig-section.sig-right {
+      grid-template-columns: 0.78fr 1.22fr;
+      margin-top: 18px;
+    }
+    .sig-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sig-stack .sig-line {
+      margin-top: 10px;
     }
     .sig-box {
       text-align: center;
@@ -1933,16 +1945,12 @@
               </table>
             </div>
 
-            <div class="sig-section">
+            <div class="sig-section sig-right">
+              <div></div>
               <div class="sig-box">
                 <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">ผู้จัดทำรายงาน</span></div>
                 <div>(${esc(state.preparerName)})</div>
                 <div>${esc(state.preparerRole)}</div>
-              </div>
-              <div class="sig-box">
-                <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">หัวหน้าหน่วยงานย่อย</span></div>
-                <div>(${esc(state.directorName)})</div>
-                <div style="white-space:pre-line;">${esc(state.directorRole)}</div>
               </div>
             </div>
 
@@ -1953,11 +1961,22 @@
                 <div>...............................................<br>กรรมการ</div>
                 <div>...............................................<br>กรรมการ</div>
               </div>
-              <div style="margin-top:16px;">
+              <div class="sig-section sig-right" style="margin-top:14px;">
+                <div></div>
+                <div class="sig-box">
+                  <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">หัวหน้าหน่วยงานย่อย</span></div>
+                  <div>(${esc(state.directorName)})</div>
+                  <div style="white-space:pre-line;">${esc(state.directorRole)}</div>
+                </div>
+              </div>
+              <div style="margin-top:14px;">
                 <div>ข้าพเจ้า/ ผู้ได้รับมอบหมาย ได้รับเงินสดและเอกสารแทนตัวเงินตามรายการข้างต้นแล้วเมื่อ ...............................................</div>
-                <div class="sig-section" style="margin-top:12px;">
-                  <div class="sig-box">ลงชื่อ ............................................... ผู้รับเงิน</div>
-                  <div class="sig-box">ลงชื่อ ............................................... หัวหน้าหน่วยงานย่อย</div>
+                <div class="sig-section sig-right" style="margin-top:8px;">
+                  <div></div>
+                  <div class="sig-box sig-stack">
+                    <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">ผู้รับเงิน</span></div>
+                    <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">หัวหน้าหน่วยงานย่อย</span></div>
+                  </div>
                 </div>
               </div>
             </div>

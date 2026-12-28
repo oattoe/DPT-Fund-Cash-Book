@@ -623,6 +623,125 @@
       color: var(--muted);
     }
 
+    /* Add Dropdown in Sidebar */
+    .add-dropdown {
+      position: relative;
+      flex: 1;
+      display: flex;
+    }
+    .add-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      margin-top: 4px;
+      min-width: 205px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.15);
+      padding: 4px;
+      z-index: 60;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .add-dropdown.open .add-menu {
+      display: flex;
+    }
+    .add-menu-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .add-menu-item:hover {
+      background: var(--nav-active-bg);
+      color: var(--brand);
+    }
+
+    /* Summary Page Styles */
+    .summary-doc {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .summary-banner {
+      background: var(--brand);
+      color: var(--brand-ink);
+      border-radius: 10px;
+      padding: 12px 20px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+    .summary-banner h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .summary-submeta {
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .summary-total-row td {
+      background: #dcfce7 !important;
+      color: #14532d;
+      font-weight: 700;
+      border-top: 2px solid #15803d;
+      border-bottom: 2px double #15803d;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .summary-checklist {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding: 8px 12px;
+      background: var(--surface-alt);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .summary-check-group {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding-top: 6px;
+      border-top: 1px solid var(--border-light);
+    }
+    .summary-check-group:first-child {
+      padding-top: 0;
+      border-top: none;
+    }
+    .summary-check-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 3px 4px;
+      border-radius: 5px;
+    }
+    .summary-check-item:hover {
+      background: var(--nav-active-bg);
+    }
+    .summary-check-item input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      cursor: pointer;
+    }
+
     /* Auth Gate */
     body.app-locked .topbar,
     body.app-locked .shell {
@@ -926,7 +1045,13 @@
       <div class="sidebar-header" style="display:flex; flex-direction:column; gap:8px;">
         <input type="search" id="nav-search" placeholder="ค้นหาทะเบียนคุม..." aria-label="ค้นหาทะเบียนคุม">
         <div style="display:flex; gap:6px;">
-          <button type="button" class="btn btn-primary btn-sm" id="btn-add-ledger" style="flex:1; justify-content:center;">+ เพิ่มทะเบียนคุม</button>
+          <div class="add-dropdown" id="add-dropdown">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-add-menu" aria-haspopup="true" aria-expanded="false" style="width:100%; justify-content:center;">+ เพิ่ม ▾</button>
+            <div class="add-menu" role="menu">
+              <button type="button" class="add-menu-item" id="btn-add-ledger" role="menuitem">เพิ่มทะเบียนคุม</button>
+              <button type="button" class="add-menu-item" id="btn-add-summary" role="menuitem">เพิ่มรายงานสรุปยอด</button>
+            </div>
+          </div>
           <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-nav-reorder" style="justify-content:center;">จัดลำดับ</button>
         </div>
       </div>
@@ -1162,6 +1287,39 @@
         <div class="modal-foot">
           <button type="button" class="btn btn-secondary" id="al-cancel">ยกเลิก</button>
           <button type="submit" class="btn btn-primary" id="al-submit-btn">เพิ่มทะเบียนคุม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add / Edit Summary Page Modal -->
+  <div class="modal-backdrop" id="summary-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="summary-modal-title">เพิ่มรายงานสรุปยอด</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="sum-modal-close">ปิด</button>
+      </div>
+      <form id="summary-form">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group full">
+              <label for="sum-title">ชื่อรายงานสรุปยอด (แสดงในหัวตาราง)</label>
+              <input type="text" id="sum-title" placeholder="เช่น รายงานคงเหลือประเภทเงินรายได้สถานศึกษา" required>
+            </div>
+            <div class="form-group full">
+              <label for="sum-short-name">ชื่อย่อ (แสดงในแถบเมนูด้านซ้าย หากเว้นว่างจะใช้ชื่อรายงาน)</label>
+              <input type="text" id="sum-short-name" placeholder="เช่น สรุปเงินรายได้สถานศึกษา">
+            </div>
+            <div class="form-group full">
+              <label>เลือกทะเบียนคุมที่ต้องการนำมาสรุปยอด</label>
+              <div class="summary-checklist" id="sum-ledger-checklist"></div>
+            </div>
+          </div>
+          <div class="form-error" id="sum-form-error"></div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-secondary" id="sum-cancel">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="sum-submit-btn">บันทึกรายงานสรุปยอด</button>
         </div>
       </form>
     </div>
@@ -1440,6 +1598,7 @@
       }
 
       let state = loadState();
+      if (!Array.isArray(state.summaryPages)) state.summaryPages = [];
       let activeView = "daily"; // "daily" or ledger.id
       let selectedBlockIndex = "all";
       let dailyAsOfDate = ""; // YYYY-MM-DD (Gregorian), empty = latest
@@ -1725,6 +1884,25 @@
           </button>
         `;
 
+        const sumFiltered = (state.summaryPages || []).filter(sp =>
+          !q || sp.title.toLowerCase().includes(q) || (sp.shortName && sp.shortName.toLowerCase().includes(q))
+        );
+        if (sumFiltered.length > 0) {
+          html += `<div class="nav-group-label">รายงานสรุปยอด (${sumFiltered.length})</div>`;
+          sumFiltered.forEach(sp => {
+            const total = (sp.ledgerIds || []).reduce((acc, lid) => {
+              const l = state.ledgers.find(item => item.id === lid);
+              return acc + (l ? getLedgerLatestBalance(l).total : 0);
+            }, 0);
+            html += `
+              <button type="button" class="nav-item ${activeView === sp.id ? "active" : ""}" data-view="${esc(sp.id)}">
+                <span style="min-width:0; overflow:hidden; text-overflow:ellipsis;">${esc(sp.shortName || sp.title)}</span>
+                <span class="nav-item-bal">${fmt(total)}</span>
+              </button>
+            `;
+          });
+        }
+
         const nonBudget = state.ledgers.filter(l => !l.group.includes("รายได้สถานศึกษา"));
         const revenue = state.ledgers.filter(l => l.group.includes("รายได้สถานศึกษา"));
 
@@ -1851,6 +2029,33 @@
             saveState(`อัปเดตเป็นยอดล่าสุด ณ ${state.reportDate} แล้ว`);
             renderAll();
           });
+        } else if ((state.summaryPages || []).some(sp => sp.id === activeView)) {
+          const sp = state.summaryPages.find(item => item.id === activeView);
+          titleEl.textContent = sp.title;
+          periodSelect.style.display = "none";
+          actionsEl.innerHTML = `
+            <label for="summary-as-of-date" style="font-size:13px; font-weight:600; color:var(--muted);">ณ วันที่:</label>
+            <input type="date" id="summary-as-of-date" class="filter-select" value="${esc(dailyAsOfDate)}" aria-label="เลือกวันที่รายงานสรุปยอด">
+            <button type="button" class="btn btn-secondary" id="btn-summary-latest">ยอดล่าสุด</button>
+            <button type="button" class="btn btn-secondary" id="btn-edit-summary">แก้ไขรายงานนี้</button>
+            <button type="button" class="btn btn-danger" id="btn-delete-summary">ลบรายงานนี้</button>
+          `;
+          document.getElementById("summary-as-of-date").addEventListener("change", e => {
+            dailyAsOfDate = e.target.value;
+            if (dailyAsOfDate) state.reportDate = formatThaiFullDate(dailyAsOfDate);
+            syncDailyFromLedgers(dailyAsOfDate);
+            setStatus(dailyAsOfDate ? `แสดงยอด ณ ${state.reportDate}` : "แสดงยอดล่าสุดทั้งหมด");
+            renderAll();
+          });
+          document.getElementById("btn-summary-latest").addEventListener("click", () => {
+            dailyAsOfDate = "";
+            state.reportDate = getLatestLedgerEntryDateThai();
+            syncDailyFromLedgers("");
+            saveState(`อัปเดตเป็นยอดล่าสุด ณ ${state.reportDate} แล้ว`);
+            renderAll();
+          });
+          document.getElementById("btn-edit-summary").addEventListener("click", () => openEditSummaryModal(sp.id));
+          document.getElementById("btn-delete-summary").addEventListener("click", () => deleteSummaryPage(sp.id));
         } else {
           const ledger = state.ledgers.find(l => l.id === activeView);
           titleEl.textContent = ledger ? `${ledger.group} — ${ledger.name}` : "ทะเบียนคุม";
@@ -2233,6 +2438,54 @@
         });
       }
 
+      function renderSummaryPage() {
+        const paper = document.getElementById("paper-content");
+        const sp = (state.summaryPages || []).find(item => item.id === activeView);
+        if (!sp) return;
+
+        let grandTotal = 0;
+        const rowsHtml = (sp.ledgerIds || []).map(lid => {
+          const ledger = state.ledgers.find(l => l.id === lid);
+          if (!ledger) return "";
+          const bal = dailyAsOfDate ? getLedgerBalanceAsOf(ledger, dailyAsOfDate) : getLedgerLatestBalance(ledger);
+          grandTotal += bal.total;
+          return `
+            <tr>
+              <td>${esc(ledger.name)}</td>
+              <td class="num">${fmtCell(bal.total)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        const dateSubtitle = state.reportDate ? `${esc(state.schoolName)} — ประจำ ${esc(state.reportDate)}` : esc(state.schoolName);
+
+        paper.innerHTML = `
+          <div class="summary-doc">
+            <div class="summary-banner">
+              <h2>${esc(sp.title)}</h2>
+            </div>
+            <div class="summary-submeta">${dateSubtitle}</div>
+            <div class="table-wrap">
+              <table class="gov-table">
+                <thead>
+                  <tr>
+                    <th>รายการ</th>
+                    <th style="width:200px;">คงเหลือ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${rowsHtml || `<tr><td colspan="2" class="empty-state">ยังไม่ได้เลือกทะเบียนคุมสำหรับสรุปยอด</td></tr>`}
+                  <tr class="summary-total-row">
+                    <td class="center">รวม</td>
+                    <td class="num">${fmt(grandTotal)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }
+
       function setPrintOrientation(orientation) {
         let styleEl = document.getElementById("dynamic-print-page-style");
         if (!styleEl) {
@@ -2245,7 +2498,8 @@
 
       function syncPrintLayoutForCurrentView() {
         if (document.body.classList.contains("printing-month")) return;
-        if (activeView === "daily") {
+        const isSummary = (state.summaryPages || []).some(sp => sp.id === activeView);
+        if (activeView === "daily" || isSummary) {
           document.body.classList.remove("printing-ledger");
           setPrintOrientation("portrait");
         } else {
@@ -2263,6 +2517,7 @@
         renderNav();
         renderToolbar();
         if (activeView === "daily") renderDailyReport();
+        else if ((state.summaryPages || []).some(sp => sp.id === activeView)) renderSummaryPage();
         else renderLedger();
         syncPrintLayoutForCurrentView();
       }
@@ -3490,7 +3745,142 @@
       function closeAddLedgerModal() {
         document.getElementById("add-ledger-modal-backdrop").classList.remove("open");
       }
-      document.getElementById("btn-add-ledger").addEventListener("click", openAddLedgerModal);
+      document.getElementById("btn-add-ledger").addEventListener("click", () => {
+        document.getElementById("add-dropdown").classList.remove("open");
+        openAddLedgerModal();
+      });
+
+      // Add Dropdown in Sidebar
+      const addDropdown = document.getElementById("add-dropdown");
+      document.getElementById("btn-add-menu").addEventListener("click", e => {
+        e.stopPropagation();
+        addDropdown.classList.toggle("open");
+      });
+      document.addEventListener("click", () => {
+        addDropdown.classList.remove("open");
+      });
+
+      // Add / Edit Summary Page Modal
+      let editingSummaryId = null;
+
+      function renderSummaryChecklist(selectedIds) {
+        const container = document.getElementById("sum-ledger-checklist");
+        const selectedSet = new Set(selectedIds || []);
+        const nonBudget = state.ledgers.filter(l => !l.group.includes("รายได้สถานศึกษา"));
+        const revenue = state.ledgers.filter(l => l.group.includes("รายได้สถานศึกษา"));
+
+        const buildGroup = (label, groupKey, items) => {
+          if (items.length === 0) return "";
+          const rows = items.map(l => `
+            <label class="summary-check-item">
+              <input type="checkbox" value="${esc(l.id)}" data-sum-group="${groupKey}" ${selectedSet.has(l.id) ? "checked" : ""}>
+              <span>${esc(l.name)}</span>
+            </label>
+          `).join("");
+          return `
+            <div class="summary-check-group">
+              <span>${label}</span>
+              <button type="button" class="btn btn-secondary btn-sm btn-sum-select-group" data-group="${groupKey}" style="padding:2px 8px; font-size:11px;">เลือก/ยกเลิกทั้งหมวด</button>
+            </div>
+            ${rows}
+          `;
+        };
+
+        container.innerHTML = buildGroup("ทะเบียนคุมนอกงบประมาณ", "nb", nonBudget)
+          + buildGroup("เงินรายได้สถานศึกษา", "rev", revenue)
+          || `<div class="empty-state" style="padding:16px; font-size:13px;">ยังไม่มีทะเบียนคุมในระบบ</div>`;
+
+        container.querySelectorAll(".btn-sum-select-group").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const g = btn.dataset.group;
+            const cbs = Array.from(container.querySelectorAll(`input[data-sum-group="${g}"]`));
+            const allChecked = cbs.every(cb => cb.checked);
+            cbs.forEach(cb => { cb.checked = !allChecked; });
+          });
+        });
+      }
+
+      function openAddSummaryModal() {
+        editingSummaryId = null;
+        document.getElementById("summary-modal-title").textContent = "เพิ่มรายงานสรุปยอด";
+        document.getElementById("sum-submit-btn").textContent = "บันทึกรายงานสรุปยอด";
+        document.getElementById("sum-title").value = "";
+        document.getElementById("sum-short-name").value = "";
+        document.getElementById("sum-form-error").style.display = "none";
+        renderSummaryChecklist([]);
+        document.getElementById("summary-modal-backdrop").classList.add("open");
+      }
+
+      function openEditSummaryModal(sumId) {
+        const sp = (state.summaryPages || []).find(item => item.id === sumId);
+        if (!sp) return;
+        editingSummaryId = sumId;
+        document.getElementById("summary-modal-title").textContent = "แก้ไขรายงานสรุปยอด";
+        document.getElementById("sum-submit-btn").textContent = "บันทึกการแก้ไข";
+        document.getElementById("sum-title").value = sp.title;
+        document.getElementById("sum-short-name").value = sp.shortName || "";
+        document.getElementById("sum-form-error").style.display = "none";
+        renderSummaryChecklist(sp.ledgerIds || []);
+        document.getElementById("summary-modal-backdrop").classList.add("open");
+      }
+
+      function closeSummaryModal() {
+        document.getElementById("summary-modal-backdrop").classList.remove("open");
+      }
+
+      function deleteSummaryPage(sumId) {
+        const sp = (state.summaryPages || []).find(item => item.id === sumId);
+        if (!sp) return;
+        openConfirm(`ต้องการลบรายงานสรุปยอด "${sp.title}" ใช่หรือไม่?`, () => {
+          state.summaryPages = state.summaryPages.filter(item => item.id !== sumId);
+          activeView = "daily";
+          saveState(`ลบรายงาน "${sp.title}" แล้ว`);
+          renderAll();
+        });
+      }
+
+      document.getElementById("btn-add-summary").addEventListener("click", () => {
+        addDropdown.classList.remove("open");
+        openAddSummaryModal();
+      });
+      document.getElementById("sum-modal-close").addEventListener("click", closeSummaryModal);
+      document.getElementById("sum-cancel").addEventListener("click", closeSummaryModal);
+      document.getElementById("summary-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const title = document.getElementById("sum-title").value.trim();
+        const shortName = document.getElementById("sum-short-name").value.trim();
+        const checkedIds = Array.from(document.querySelectorAll('#sum-ledger-checklist input[type="checkbox"]:checked')).map(cb => cb.value);
+        const errEl = document.getElementById("sum-form-error");
+
+        if (!title) {
+          errEl.textContent = "กรุณาระบุชื่อรายงานสรุปยอด";
+          errEl.style.display = "block";
+          return;
+        }
+        if (checkedIds.length === 0) {
+          errEl.textContent = "กรุณาเลือกทะเบียนคุมอย่างน้อย 1 รายการ";
+          errEl.style.display = "block";
+          return;
+        }
+
+        if (!Array.isArray(state.summaryPages)) state.summaryPages = [];
+        if (editingSummaryId) {
+          const sp = state.summaryPages.find(item => item.id === editingSummaryId);
+          if (sp) {
+            sp.title = title;
+            sp.shortName = shortName;
+            sp.ledgerIds = checkedIds;
+          }
+          saveState(`แก้ไขรายงาน "${title}" แล้ว`);
+        } else {
+          const newId = "summary_" + Date.now();
+          state.summaryPages.push({ id: newId, title, shortName, ledgerIds: checkedIds });
+          activeView = newId;
+          saveState(`เพิ่มรายงาน "${title}" แล้ว`);
+        }
+        closeSummaryModal();
+        renderAll();
+      });
       document.getElementById("al-modal-close").addEventListener("click", closeAddLedgerModal);
       document.getElementById("al-cancel").addEventListener("click", closeAddLedgerModal);
       document.getElementById("add-ledger-form").addEventListener("submit", e => {

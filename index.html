@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="about:invalid#zPythonSafez"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -905,9 +905,10 @@
         </div>
       </div>
       <button type="button" class="btn btn-light" id="btn-school-settings">ตั้งค่าหัวเอกสาร</button>
-      <button type="button" class="btn btn-light" id="btn-gs-settings">เชื่อมต่อ Google Sheets</button>
       <button type="button" class="btn btn-light" id="btn-change-password">เปลี่ยนรหัสผ่าน</button>
       <button type="button" class="btn btn-light" id="btn-save-now">จัดเก็บบันทึก</button>
+      <button type="button" class="btn btn-light" id="btn-link-local-json">เชื่อมไฟล์ data.json บนเครื่อง</button>
+      <button type="button" class="btn btn-light" id="btn-save-html">บันทึกไฟล์ HTML (รวมข้อมูล)</button>
       <button type="button" class="btn btn-light" id="btn-import-excel">นำเข้า Excel</button>
       <button type="button" class="btn btn-light" id="btn-export-excel">ส่งออก Excel</button>
       <input type="file" id="excel-file-input" accept=".xlsx,.xls" style="display:none">
@@ -1226,44 +1227,28 @@
     </div>
   </div>
 
-  <!-- Google Sheets Sync Modal -->
-  <div class="modal-backdrop" id="gs-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="gs-modal-title">
-    <div class="modal" style="max-width:640px;">
+  <!-- Local data.json File Link Modal -->
+  <div class="modal-backdrop" id="local-json-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="local-json-modal-title">
+    <div class="modal" style="max-width:480px;">
       <div class="modal-head">
-        <h3 id="gs-modal-title">เชื่อมต่อฐานข้อมูล Google Sheets</h3>
-        <button type="button" class="btn btn-secondary btn-sm" id="gs-modal-close">ปิด</button>
+        <h3 id="local-json-modal-title">เชื่อมไฟล์ data.json บนเครื่อง (Chrome / Edge)</h3>
+        <button type="button" class="btn btn-secondary btn-sm" id="lj-modal-close">ปิด</button>
       </div>
-      <form id="gs-form">
-        <div class="modal-body">
-          <div class="form-grid" style="grid-template-columns:1fr;">
-            <div class="form-group">
-              <label for="gs-url">Google Apps Script Web App URL</label>
-              <input type="url" id="gs-url" placeholder="about:invalid#zPythonSafez">
-            </div>
-            <div class="form-group" style="flex-direction:row; align-items:center; gap:8px;">
-              <input type="checkbox" id="gs-auto-sync" style="width:auto;" checked>
-              <label for="gs-auto-sync" style="margin:0; font-weight:500; color:var(--ink); cursor:pointer;">ซิงค์ข้อมูลขึ้น Google Sheets อัตโนมัติเมื่อมีการบันทึก</label>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px;">
-              <button type="button" class="btn btn-secondary" id="btn-gs-pull">ดึงข้อมูลจาก Google Sheets</button>
-              <button type="button" class="btn btn-accent" id="btn-gs-push">ส่งข้อมูลขึ้น Google Sheets</button>
-            </div>
-            <div class="form-error" id="gs-form-error" style="margin-top:0;"></div>
-            <details style="margin-top:6px; border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:var(--surface-alt);">
-              <summary style="cursor:pointer; font-weight:700; font-size:14px; color:var(--brand);">ดู / คัดลอกโค้ด Google Apps Script (Code.gs)</summary>
-              <p style="font-size:13px; color:var(--muted); margin:8px 0;">นำไปวางใน Google Sheets &rarr; ส่วนขยาย (Extensions) &rarr; Apps Script แล้วกด Deploy &rarr; New deployment &rarr; Web app (Who has access: Anyone)</p>
-              <textarea id="gs-script-code" rows="8" readonly style="font-family:monospace; font-size:12px; width:100%; padding:8px; border:1px solid var(--border); border-radius:6px; background:#fff;"></textarea>
-              <div style="margin-top:8px; display:flex; justify-content:flex-end;">
-                <button type="button" class="btn btn-primary btn-sm" id="btn-copy-gs-code">คัดลอกโค้ด Apps Script</button>
-              </div>
-            </details>
-          </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:12px;">
+        <p style="margin:0; font-size:14px; color:var(--muted);">เมื่อเชื่อมต่อไฟล์ <code>data.json</code> แล้ว ทุกครั้งที่มีการเพิ่ม/แก้ไขรายการหรือนำเข้า Excel ระบบจะเขียนข้อมูลทับลงไฟล์บนเครื่องให้อัตโนมัติ</p>
+        <div id="lj-status-box" style="padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:var(--surface-alt); font-size:14px; font-weight:600;">
+          สถานะ: ยังไม่ได้เชื่อมต่อไฟล์
         </div>
-        <div class="modal-foot">
-          <button type="button" class="btn btn-secondary" id="gs-cancel">ยกเลิก</button>
-          <button type="submit" class="btn btn-primary">บันทึกการตั้งค่า</button>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn btn-primary" id="btn-lj-open" style="justify-content:center;">เปิดและเชื่อมไฟล์ data.json ที่มีอยู่แล้ว</button>
+          <button type="button" class="btn btn-secondary" id="btn-lj-create" style="justify-content:center;">สร้างไฟล์ data.json ใหม่บนเครื่อง</button>
+          <button type="button" class="btn btn-danger" id="btn-lj-unlink" style="justify-content:center; display:none;">ยกเลิกการเชื่อมต่อไฟล์</button>
         </div>
-      </form>
+        <div class="form-error" id="lj-error" style="margin-top:0;"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-secondary" id="lj-cancel">ปิด</button>
+      </div>
     </div>
   </div>
 
@@ -1283,9 +1268,11 @@
     </div>
   </div>
 
+  <script id="embedded-data" type="application/json">null</script>
+
   <script>
-    (async function () {
-      const STORAGE_KEY = "school_control_register_v1";
+    (function () {
+      const STORAGE_KEY = "school_control_register_clean_v1";
       const THEME_STORAGE_KEY = "school_control_register_theme_v1";
       const AUTH_STORAGE_KEY = "school_control_register_auth_v1";
       const SESSION_AUTH_KEY = "school_control_register_unlocked_v1";
@@ -1453,32 +1440,38 @@
         ledgers: []
       };
 
-      let BASE_DATA = EMPTY_DATA;
-      let dataNotice = "";
-      try {
-        const response = await fetch("./data.json");
-        if (response.ok) {
-          BASE_DATA = await response.json();
-        } else {
-          dataNotice = "ไม่พบไฟล์ data.json (นำเข้า Excel เพื่อเริ่มต้น)";
-        }
-      } catch (e) {
-        dataNotice = "ไม่พบไฟล์ data.json (โหมดแสดงตัวอย่าง)";
-      }
-
       function clone(obj) {
         return JSON.parse(JSON.stringify(obj));
       }
 
-      function loadState() {
+      function readEmbeddedData() {
         try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
+          const el = document.getElementById("embedded-data");
+          if (el && el.textContent) {
+            const parsed = JSON.parse(el.textContent);
             if (parsed && parsed.ledgers && parsed.dailyRows) return parsed;
           }
+        } catch (e) { /* ignore */ }
+        return null;
+      }
+
+      function loadState() {
+        const embedded = readEmbeddedData();
+        let saved = null;
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.ledgers && parsed.dailyRows) saved = parsed;
+          }
         } catch (e) { /* ignore storage errors */ }
-        return clone(BASE_DATA);
+
+        if (embedded && (!saved || (embedded._savedAt || 0) >= (saved._savedAt || 0))) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(embedded)); } catch (e) { /* ignore */ }
+          return embedded;
+        }
+        if (saved) return saved;
+        return clone(EMPTY_DATA);
       }
 
       let state = loadState();
@@ -1491,14 +1484,31 @@
       let editingTx = null; // { ledgerId, blockIdx, entryIdx }
       let confirmCallback = null;
 
+      let localFileHandle = null;
+
+      async function writeToLocalJsonFile() {
+        if (!localFileHandle) return;
+        try {
+          const writable = await localFileHandle.createWritable();
+          await writable.write(JSON.stringify(state, null, 2));
+          await writable.close();
+          setStatus(`บันทึกลงไฟล์ ${localFileHandle.name} แล้ว`);
+        } catch (err) {
+          setStatus("ไม่สามารถเขียนทับไฟล์บนเครื่องได้ (กรุณาเชื่อมไฟล์ใหม่)");
+        }
+      }
+
       function saveState(label) {
+        state._savedAt = Date.now();
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           setStatus(label || "จัดเก็บบันทึกแล้ว");
         } catch (e) {
           setStatus("บันทึกในหน่วยความจำ (ไม่สามารถเขียน LocalStorage)");
         }
-        scheduleGsPush();
+        if (localFileHandle) {
+          writeToLocalJsonFile();
+        }
       }
 
       function setStatus(text) {
@@ -1671,7 +1681,7 @@
               const ex = Number(entry.expense) || 0;
               const pay = d + ex;
               const net = r - pay;
-              const ch = entry.channel || (prevGov > 0 && prevBank === 0 ? "gov" : "bank");
+              const ch = entry.channel || ((entry.note || "").includes("เงินสด") || (entry.desc || "").includes("เงินสด") ? "cash" : (prevGov > 0 && prevBank === 0 && prevCash === 0 ? "gov" : "bank"));
               if (ch === "cash") prevCash = Math.round((prevCash + net) * 100) / 100;
               else if (ch === "gov") prevGov = Math.round((prevGov + net) * 100) / 100;
               else prevBank = Math.round((prevBank + net) * 100) / 100;
@@ -2591,6 +2601,150 @@
       });
       document.getElementById("btn-save-now").addEventListener("click", () => saveState("จัดเก็บบันทึกข้อมูลเรียบร้อย"));
 
+      function saveAsSelfContainedHtml() {
+        state._savedAt = Date.now();
+        saveState("กำลังสร้างไฟล์ HTML (รวมข้อมูล)...");
+        const docClone = document.documentElement.cloneNode(true);
+
+        // Reset dynamic runtime containers so the saved HTML initializes cleanly on next open
+        ["nav-list", "paper-content", "view-actions", "print-bundle-container"].forEach(id => {
+          const el = docClone.querySelector("#" + id);
+          if (el) el.innerHTML = "";
+        });
+        const dynPrintStyle = docClone.querySelector("#dynamic-print-page-style");
+        if (dynPrintStyle) dynPrintStyle.remove();
+
+        const bodyEl = docClone.querySelector("body");
+        if (bodyEl) {
+          bodyEl.className = "app-locked";
+        }
+        const authGate = docClone.querySelector("#auth-gate");
+        if (authGate) authGate.classList.remove("hidden");
+        docClone.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
+        docClone.querySelectorAll(".open").forEach(m => m.classList.remove("open"));
+
+        const statusEl = docClone.querySelector("#save-status");
+        if (statusEl) statusEl.textContent = "พร้อมใช้งาน";
+
+        const embeddedEl = docClone.querySelector("#embedded-data");
+        if (embeddedEl) {
+          embeddedEl.textContent = JSON.stringify(state).replace(/<\/script/gi, "<\\/script");
+        }
+
+        const htmlContent = "<!doctype html>\n" + docClone.outerHTML;
+        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `ระบบทะเบียนคุมสถานศึกษา_${dateTag}.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        setStatus("บันทึกไฟล์ HTML (รวมข้อมูล) เรียบร้อย");
+      }
+
+      document.getElementById("btn-save-html").addEventListener("click", saveAsSelfContainedHtml);
+
+      // Local data.json File Link (File System Access API for Chrome / Edge)
+      function updateLocalJsonModalUi() {
+        const box = document.getElementById("lj-status-box");
+        const unlinkBtn = document.getElementById("btn-lj-unlink");
+        const topBtn = document.getElementById("btn-link-local-json");
+        if (localFileHandle) {
+          box.textContent = `สถานะ: เชื่อมต่ออยู่กับไฟล์ "${localFileHandle.name}"`;
+          box.style.color = "var(--success)";
+          unlinkBtn.style.display = "inline-flex";
+          topBtn.textContent = `เชื่อมอยู่: ${localFileHandle.name}`;
+        } else {
+          box.textContent = "สถานะ: ยังไม่ได้เชื่อมต่อไฟล์";
+          box.style.color = "var(--ink)";
+          unlinkBtn.style.display = "none";
+          topBtn.textContent = "เชื่อมไฟล์ data.json บนเครื่อง";
+        }
+      }
+
+      function openLocalJsonModal() {
+        document.getElementById("lj-error").style.display = "none";
+        updateLocalJsonModalUi();
+        document.getElementById("local-json-modal-backdrop").classList.add("open");
+      }
+      function closeLocalJsonModal() {
+        document.getElementById("local-json-modal-backdrop").classList.remove("open");
+      }
+
+      document.getElementById("btn-link-local-json").addEventListener("click", openLocalJsonModal);
+      document.getElementById("lj-modal-close").addEventListener("click", closeLocalJsonModal);
+      document.getElementById("lj-cancel").addEventListener("click", closeLocalJsonModal);
+
+      document.getElementById("btn-lj-open").addEventListener("click", async () => {
+        const errEl = document.getElementById("lj-error");
+        errEl.style.display = "none";
+        if (typeof window.showOpenFilePicker !== "function") {
+          errEl.textContent = "เบราว์เซอร์หรือโหมดพรีวิวนี้ไม่รองรับการเชื่อมไฟล์โดยตรง กรุณาเปิดไฟล์ index.html ด้วย Chrome หรือ Edge บนเครื่อง";
+          errEl.style.display = "block";
+          return;
+        }
+        try {
+          const [handle] = await window.showOpenFilePicker({
+            types: [{ description: "JSON Data File", accept: { "application/json": [".json"] } }],
+            multiple: false
+          });
+          const file = await handle.getFile();
+          const text = await file.text();
+          if (text.trim()) {
+            const parsed = JSON.parse(text);
+            if (parsed && parsed.ledgers && parsed.dailyRows) {
+              state = parsed;
+              dailyAsOfDate = "";
+              activeView = "daily";
+              selectedBlockIndex = "all";
+            }
+          }
+          localFileHandle = handle;
+          updateLocalJsonModalUi();
+          saveState(`เชื่อมต่อและโหลดข้อมูลจาก ${handle.name} แล้ว`);
+          renderAll();
+          closeLocalJsonModal();
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          errEl.textContent = "ไม่สามารถเปิดไฟล์นี้ได้ (หากอยู่ในหน้าต่างพรีวิว กรุณาดาวน์โหลดไปเปิดใน Chrome/Edge บนเครื่อง)";
+          errEl.style.display = "block";
+        }
+      });
+
+      document.getElementById("btn-lj-create").addEventListener("click", async () => {
+        const errEl = document.getElementById("lj-error");
+        errEl.style.display = "none";
+        if (typeof window.showSaveFilePicker !== "function") {
+          errEl.textContent = "เบราว์เซอร์หรือโหมดพรีวิวนี้ไม่รองรับการสร้างไฟล์โดยตรง กรุณาเปิดไฟล์ index.html ด้วย Chrome หรือ Edge บนเครื่อง";
+          errEl.style.display = "block";
+          return;
+        }
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: "data.json",
+            types: [{ description: "JSON Data File", accept: { "application/json": [".json"] } }]
+          });
+          localFileHandle = handle;
+          updateLocalJsonModalUi();
+          await writeToLocalJsonFile();
+          saveState(`สร้างและเชื่อมต่อไฟล์ ${handle.name} แล้ว`);
+          closeLocalJsonModal();
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          errEl.textContent = "ไม่สามารถสร้างไฟล์ได้ (หากอยู่ในหน้าต่างพรีวิว กรุณาดาวน์โหลดไปเปิดใน Chrome/Edge บนเครื่อง)";
+          errEl.style.display = "block";
+        }
+      });
+
+      document.getElementById("btn-lj-unlink").addEventListener("click", () => {
+        localFileHandle = null;
+        updateLocalJsonModalUi();
+        setStatus("ยกเลิกการเชื่อมต่อไฟล์ data.json แล้ว");
+      });
+
       // Theme Picker Dropdown
       const themeDropdown = document.getElementById("theme-dropdown");
       document.getElementById("btn-theme-picker").addEventListener("click", e => {
@@ -2933,17 +3087,18 @@
       // Export Excel (.xlsx)
       function exportToExcel() {
         if (typeof XLSX === "undefined") {
-          setStatus("ไม่สามารถโหลดไลบรารี Excel ได้ กรุณาตรวจสอบอินเทอร์เน็ต");
+          setStatus("ไม่สามารถโหลดไลบรารี Excel ได้ (กรุณาตรวจสอบแท็ก <script> SheetJS และอินเทอร์เน็ต)");
           return;
         }
+        try {
         const wb = XLSX.utils.book_new();
 
-        // 1. Daily Report Sheet
+        // 1. Daily Report Sheet (matching uploaded template)
         const dailyAoa = [
           [state.schoolName],
           ["รายงานเงินคงเหลือประจำวัน"],
           [`ประจำ ${state.reportDate}`],
-          ["รายการ", "เงินสด", "เงินฝากธนาคาร", "เงินฝากส่วนราชการผู้เบิก", "รวม", "", "", "เลขที่บัญชี"],
+          ["รายการ", "เงินสด", "เงินฝากธนาคาร", "เงินฝาก\nส่วนราชการผู้เบิก", "รวม"],
           []
         ];
         let insertedRev = false;
@@ -2958,9 +3113,23 @@
           const g = Number(r.gov) || 0;
           const t = Number(r.total) || 0;
           sumC += c; sumB += b; sumG += g; sumT += t;
-          dailyAoa.push([r.isSub ? `         ${r.name}` : r.name, c, b, g, t, "", "", r.accountNo || ""]);
+          dailyAoa.push([
+            r.isSub ? `         ${r.name}` : r.name,
+            c === 0 ? "" : c,
+            b === 0 && (c !== 0 || g !== 0) ? "" : b,
+            g === 0 ? "" : g,
+            t,
+            "", "",
+            r.accountNo || ""
+          ]);
         });
-        dailyAoa.push(["รวม", Math.round(sumC * 100) / 100, Math.round(sumB * 100) / 100, Math.round(sumG * 100) / 100, Math.round(sumT * 100) / 100]);
+        dailyAoa.push([
+          "รวม",
+          sumC === 0 ? "" : Math.round(sumC * 100) / 100,
+          Math.round(sumB * 100) / 100,
+          sumG === 0 ? "" : Math.round(sumG * 100) / 100,
+          Math.round(sumT * 100) / 100
+        ]);
 
         // Place bankChecks at columns L-N (indices 11-13) starting at row 6 (index 5)
         if (!dailyAoa[5]) dailyAoa[5] = [];
@@ -2977,14 +3146,28 @@
           dailyAoa[rowIdx][13] = bc.accountName;
         });
 
+        const dirLines = String(state.directorRole || "").split(/\r?\n/);
         dailyAoa.push([]);
         dailyAoa.push(["", "ลงชื่อ", "", "ผู้จัดทำรายงาน"]);
         dailyAoa.push(["", `(${state.preparerName})`]);
         dailyAoa.push(["", state.preparerRole]);
         dailyAoa.push([]);
+        dailyAoa.push(["               คณะกรรมการเก็บรักษาเงินได้ตรวจนับเงินสดคงเหลือประจำวัน และเอกสารแทนตัวเงินถูกต้องตามรายการข้างต้น "]);
+        dailyAoa.push(["และได้นำเงินสดเอกสารตัวแทนเงิน เก็บรษาไว้ในตู้นิรภัยเป็นที่เรียบร้อยแล้ว"]);
+        dailyAoa.push([]);
+        dailyAoa.push(["                               …....................................", "…....................................", "", "…...................................."]);
+        dailyAoa.push(["                                 กรรมการ", "              กรรมการ", "", "               กรรมการ"]);
+        dailyAoa.push([]);
         dailyAoa.push(["", "ลงชื่อ", "", "หัวหน้าหน่วยงานย่อย"]);
         dailyAoa.push(["", `(${state.directorName})`]);
-        dailyAoa.push(["", state.directorRole]);
+        dailyAoa.push(["", dirLines[0] || ""]);
+        if (dirLines.length > 1) {
+          dailyAoa.push([`                                                                         ${dirLines.slice(1).join(" ")}`]);
+        }
+        dailyAoa.push(["ข้าพเจ้า/ ผู้ได้รับมอบหมาย ได้รับเงินสดและเอกสารแทนตัวเงินตามรายการข้างต้นแล้วเมื่อ…................................."]);
+        dailyAoa.push([]);
+        dailyAoa.push(["", "ลงชื่อ…................................................ ผู้รับเงิน"]);
+        dailyAoa.push(["", "ลงชื่อ …...............................................หัวหน้าหน่วยงานย่อย"]);
 
         const wsDaily = XLSX.utils.aoa_to_sheet(dailyAoa);
         wsDaily["!cols"] = [
@@ -3021,8 +3204,8 @@
         }
         XLSX.utils.book_append_sheet(wb, wsDaily, "รายงานคงเหลือประจำวัน");
 
-        // 2. Ledger Sheets
-        const usedSheetNames = new Set(["รายงานคงเหลือประจำวัน", "_meta"]);
+        // 2. Ledger Sheets (matching uploaded template)
+        const usedSheetNames = new Set(["รายงานคงเหลือประจำวัน", "สรุปยอดปัจจัยพื้นฐาน", "ทะเบียนคุมรายได้", "_meta"]);
         const ledgerMetaList = [];
         state.ledgers.forEach(l => {
           let sname = l.name.replace(/[\\/*?:[\]]/g, "_").slice(0, 31) || "Ledger";
@@ -3043,19 +3226,17 @@
 
           const aoa = [];
           const merges = [];
-          l.blocks.forEach((blk, bIdx) => {
-            if (bIdx > 0) aoa.push([]);
+          l.blocks.forEach(blk => {
             const baseR = aoa.length;
             aoa.push([l.group]);
             aoa.push([l.category]);
-            aoa.push([getBlockTitle(blk)]);
+            aoa.push([]);
             aoa.push([blk.yearLabel, "", "", "ที่เอกสาร", "รายการ", "รับ", "จ่าย", "", "", "คงเหลือ", "", "", "หมายเหตุ"]);
             aoa.push(["วัน", "เดือน", "ปี", "", "", "", "ลูกหนี้", "ค่าใช้จ่าย", "รวม", "เงินสด", "เงินฝากธนาคาร", "เงินฝากส่วนราชการผู้เบิก", ""]);
 
             merges.push(
               { s: { r: baseR, c: 0 }, e: { r: baseR, c: 12 } },
               { s: { r: baseR + 1, c: 0 }, e: { r: baseR + 1, c: 12 } },
-              { s: { r: baseR + 2, c: 0 }, e: { r: baseR + 2, c: 12 } },
               { s: { r: baseR + 3, c: 0 }, e: { r: baseR + 3, c: 2 } },
               { s: { r: baseR + 3, c: 3 }, e: { r: baseR + 4, c: 3 } },
               { s: { r: baseR + 3, c: 4 }, e: { r: baseR + 4, c: 4 } },
@@ -3072,6 +3253,9 @@
               const deb = Number(e.debtor) || 0;
               const exp = Number(e.expense) || 0;
               const pay = deb + exp;
+              const bc = Number(e.balCash) || 0;
+              const bb = Number(e.balBank) || 0;
+              const bg = Number(e.balGov) || 0;
               sRec += rec; sDeb += deb; sExp += exp;
               lastB = e;
               const isCarried = e.desc.includes("ยอดคงเหลือยกมา");
@@ -3081,12 +3265,16 @@
                 isCarried ? "" : (deb || ""),
                 isCarried ? "" : (exp || ""),
                 isCarried ? "" : (pay || ""),
-                Number(e.balCash) || 0,
-                Number(e.balBank) || 0,
-                Number(e.balGov) || 0,
+                bc === 0 ? "" : bc,
+                bb === 0 && (bc !== 0 || bg !== 0) ? "" : bb,
+                bg === 0 ? "" : bg,
                 e.note || ""
               ]);
             });
+            const minEntries = 16;
+            for (let pad = blk.entries.length; pad < minEntries; pad++) {
+              aoa.push([]);
+            }
             const totalR = aoa.length;
             aoa.push([
               "รวมทั้งสิ้น", "", "", "", "",
@@ -3096,7 +3284,7 @@
               Math.round((sDeb + sExp) * 100) / 100,
               Number(lastB.balCash) || 0,
               Number(lastB.balBank) || 0,
-              Number(lastB.balGov) || 0,
+              Number(lastB.balGov) || "",
               ""
             ]);
             merges.push({ s: { r: totalR, c: 0 }, e: { r: totalR, c: 4 } });
@@ -3130,6 +3318,44 @@
           }
           XLSX.utils.book_append_sheet(wb, ws, sname);
         });
+
+        // 2.5 Optional summary sheets matching original workbook
+        const poorArea = state.ledgers.find(l => l.id.includes("เขตพื้นที่") || l.name.includes("เขตพื้นที่"));
+        const poorEef = state.ledgers.find(l => l.id.includes("กสศ") || l.name.includes("กสศ"));
+        if (poorArea || poorEef) {
+          const b1 = poorArea ? getLedgerLatestBalance(poorArea).total : 0;
+          const b2 = poorEef ? getLedgerLatestBalance(poorEef).total : 0;
+          const wsPoor = XLSX.utils.aoa_to_sheet([
+            ["เขตพื้นที่", "กสศ.", "รวม"],
+            [b1, b2, Math.round((b1 + b2) * 100) / 100]
+          ]);
+          wsPoor["!cols"] = [{ wch: 16 }, { wch: 16 }, { wch: 16 }];
+          ["A2", "B2", "C2"].forEach(addr => {
+            if (wsPoor[addr]) wsPoor[addr].z = "#,##0.00";
+          });
+          XLSX.utils.book_append_sheet(wb, wsPoor, "สรุปยอดปัจจัยพื้นฐาน");
+        }
+
+        const revRows = state.dailyRows.filter(r => r.isSub);
+        if (revRows.length > 0) {
+          const revAoa = [["รายการ", "", "", "คงเหลือ"]];
+          let revSum = 0;
+          revRows.forEach(r => {
+            const t = Number(r.total) || 0;
+            revSum += t;
+            revAoa.push([r.name, "", "", t]);
+          });
+          revAoa.push([], [], [], ["รวม", "", "", Math.round(revSum * 100) / 100]);
+          const wsRev = XLSX.utils.aoa_to_sheet(revAoa);
+          wsRev["!cols"] = [{ wch: 36 }, { wch: 6 }, { wch: 6 }, { wch: 16 }];
+          for (let R = 1; R < revAoa.length; R++) {
+            const addr = XLSX.utils.encode_cell({ r: R, c: 3 });
+            if (wsRev[addr] && typeof wsRev[addr].v === "number") {
+              wsRev[addr].z = "#,##0.00";
+            }
+          }
+          XLSX.utils.book_append_sheet(wb, wsRev, "ทะเบียนคุมรายได้");
+        }
 
         // 3. Hidden _meta sheet to preserve exact order, full names, shortNames, and IDs across export/import
         const metaPayload = JSON.stringify({
@@ -3167,6 +3393,9 @@
         const dateTag = dailyAsOfDate || new Date().toISOString().slice(0, 10);
         XLSX.writeFile(wb, `ทะเบียนคุมสถานศึกษา_${dateTag}.xlsx`);
         setStatus("ส่งออกไฟล์ Excel เรียบร้อย");
+        } catch (err) {
+          setStatus("ส่งออก Excel ไม่สำเร็จ: " + (err && err.message ? err.message : "เกิดข้อผิดพลาด"));
+        }
       }
 
       // Import Excel (.xlsx / .xls)
@@ -3319,6 +3548,7 @@
               const catTitle = lMeta ? lMeta.category : parsedCat;
               const blocks = [];
               let currentBlock = null;
+              let prevCash = 0, prevBank = 0, prevGov = 0;
               for (let r = 0; r < rows.length; r++) {
                 const row = rows[r] || [];
                 const c0 = String(row[0] || "").trim();
@@ -3335,6 +3565,30 @@
                     continue;
                   }
                   if (c4 !== "") {
+                    const bc = cleanNum(row[9]);
+                    const bb = cleanNum(row[10]);
+                    const bg = cleanNum(row[11]);
+                    const noteStr = String(row[12] || "").trim();
+                    let inferredChannel = "bank";
+                    if (c4.includes("ยอดคงเหลือยกมา")) {
+                      if (bc > 0 && bb === 0 && bg === 0) inferredChannel = "cash";
+                      else if (bg > 0 && bb === 0 && bc === 0) inferredChannel = "gov";
+                      prevCash = bc;
+                      prevBank = bb;
+                      prevGov = bg;
+                    } else {
+                      const dCash = Math.abs(bc - prevCash);
+                      const dBank = Math.abs(bb - prevBank);
+                      const dGov = Math.abs(bg - prevGov);
+                      if (dCash > 0.001 && dBank < 0.001 && dGov < 0.001) inferredChannel = "cash";
+                      else if (dGov > 0.001 && dBank < 0.001 && dCash < 0.001) inferredChannel = "gov";
+                      else if (dBank > 0.001 && dCash < 0.001 && dGov < 0.001) inferredChannel = "bank";
+                      else if (noteStr.includes("เงินสด") || c4.includes("เงินสด")) inferredChannel = "cash";
+                      else if (bg > 0 && bb === 0 && bc === 0) inferredChannel = "gov";
+                      prevCash = bc;
+                      prevBank = bb;
+                      prevGov = bg;
+                    }
                     currentBlock.entries.push({
                       day: String(row[0] || "").trim(),
                       month: String(row[1] || "").trim(),
@@ -3345,10 +3599,11 @@
                       debtor: cleanNum(row[6]),
                       expense: cleanNum(row[7]),
                       payTotal: cleanNum(row[8]),
-                      balCash: cleanNum(row[9]),
-                      balBank: cleanNum(row[10]),
-                      balGov: cleanNum(row[11]),
-                      note: String(row[12] || "").trim()
+                      balCash: bc,
+                      balBank: bb,
+                      balGov: bg,
+                      note: noteStr,
+                      channel: inferredChannel
                     });
                   }
                 }
@@ -3693,360 +3948,11 @@
         renderAll();
       });
 
-      // Google Sheets Sync (via Google Apps Script Web App)
-      const GS_STORAGE_KEY = "school_control_register_gs_v1";
-      let gsPushTimer = null;
-
-      function loadGsConfig() {
-        try {
-          const saved = localStorage.getItem(GS_STORAGE_KEY);
-          if (saved) return JSON.parse(saved);
-        } catch (e) { /* ignore */ }
-        return { url: "", autoSync: true };
-      }
-
-      function saveGsConfig(cfg) {
-        try {
-          localStorage.setItem(GS_STORAGE_KEY, JSON.stringify(cfg));
-        } catch (e) { /* ignore */ }
-      }
-
-      const GS_APPS_SCRIPT_CODE = `// วางโค้ดนี้ใน Google Sheets > ส่วนขยาย > Apps Script (Code.gs)
-// จากนั้นกด Deploy > New deployment > Web app (Who has access: Anyone)
-
-function doGet(e) {
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var metaSheet = ss.getSheetByName("_meta");
-    if (!metaSheet || metaSheet.getLastRow() < 1) {
-      return jsonOut({ status: "empty" });
-    }
-    var rows = metaSheet.getRange(1, 1, metaSheet.getLastRow(), 1).getValues();
-    var raw = rows.map(function (r) { return String(r[0] || ""); }).join("");
-    if (!raw) return jsonOut({ status: "empty" });
-    return jsonOut({ status: "ok", data: JSON.parse(raw) });
-  } catch (err) {
-    return jsonOut({ status: "error", message: String(err) });
-  }
-}
-
-function doPost(e) {
-  try {
-    var payload = JSON.parse(e.postData.contents);
-    if (!payload || !payload.data) {
-      return jsonOut({ status: "error", message: "No data" });
-    }
-    var data = payload.data;
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-
-    // 1. บันทึกข้อมูลเต็มในชีตซ่อน _meta
-    var metaSheet = getOrCreateSheet(ss, "_meta");
-    metaSheet.clearContents();
-    var jsonStr = JSON.stringify(data);
-    var chunks = [];
-    for (var i = 0; i < jsonStr.length; i += 10000) {
-      chunks.push([jsonStr.slice(i, i + 10000)]);
-    }
-    if (chunks.length > 0) {
-      metaSheet.getRange(1, 1, chunks.length, 1).setValues(chunks);
-    }
-    metaSheet.hideSheet();
-
-    // 2. สร้างและจัดรูปแบบชีต รายงานคงเหลือประจำวัน
-    renderDailySheet(ss, data);
-
-    // 3. สร้างและจัดรูปแบบชีตทะเบียนคุมแต่ละหมวด
-    var keepNames = { "_meta": true, "รายงานคงเหลือประจำวัน": true };
-    var usedNames = { "_meta": true, "รายงานคงเหลือประจำวัน": true };
-    (data.ledgers || []).forEach(function (ledger) {
-      var sname = String(ledger.name || "Ledger").replace(/[\\\\/*?:[\\]]/g, "_").slice(0, 31);
-      var cnt = 1;
-      while (usedNames[sname]) {
-        sname = String(ledger.name || "Ledger").replace(/[\\\\/*?:[\\]]/g, "_").slice(0, 28) + "_" + (cnt++);
-      }
-      usedNames[sname] = true;
-      keepNames[sname] = true;
-      renderLedgerSheet(ss, sname, ledger, data.schoolName);
-    });
-
-    // ลบชีตเก่าที่ไม่ได้ใช้แล้ว (ถ้ามีมากกว่า 1 ชีต)
-    ss.getSheets().forEach(function (sh) {
-      var n = sh.getName();
-      if (!keepNames[n] && ss.getSheets().length > 1) {
-        ss.deleteSheet(sh);
-      }
-    });
-
-    return jsonOut({ status: "ok", updatedAt: new Date().toISOString() });
-  } catch (err) {
-    return jsonOut({ status: "error", message: String(err) });
-  }
-}
-
-function jsonOut(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
-}
-
-function getOrCreateSheet(ss, name) {
-  var sh = ss.getSheetByName(name);
-  if (!sh) sh = ss.insertSheet(name);
-  return sh;
-}
-
-function renderDailySheet(ss, data) {
-  var sh = getOrCreateSheet(ss, "รายงานคงเหลือประจำวัน");
-  sh.clear();
-  var rows = [];
-  rows.push([data.schoolName || "", "", "", "", "", ""]);
-  rows.push(["รายงานเงินคงเหลือประจำวัน", "", "", "", "", ""]);
-  rows.push(["ประจำ " + (data.reportDate || ""), "", "", "", "", ""]);
-  rows.push(["รายการ", "เงินสด", "เงินฝากธนาคาร", "เงินฝากส่วนราชการผู้เบิก", "รวม", "เลขที่บัญชี"]);
-
-  var insertedSub = false;
-  var sumC = 0, sumB = 0, sumG = 0, sumT = 0;
-  var subGroupRowIdx = -1;
-  (data.dailyRows || []).forEach(function (r) {
-    if (r.isSub && !insertedSub) {
-      insertedSub = true;
-      subGroupRowIdx = rows.length + 1;
-      rows.push(["เงินรายได้สถานศึกษา", "", "", "", "", ""]);
-    }
-    var c = Number(r.cash) || 0;
-    var b = Number(r.bank) || 0;
-    var g = Number(r.gov) || 0;
-    var t = Number(r.total) || 0;
-    sumC += c; sumB += b; sumG += g; sumT += t;
-    rows.push([r.isSub ? "    " + r.name : r.name, c, b, g, t, r.accountNo || ""]);
-  });
-  var totalRowIdx = rows.length + 1;
-  rows.push(["รวมทั้งสิ้น", sumC, sumB, sumG, sumT, ""]);
-
-  sh.getRange(1, 1, rows.length, 6).setValues(rows);
-  sh.setColumnWidths(1, 1, 320);
-  sh.setColumnWidths(2, 4, 130);
-  sh.setColumnWidths(6, 1, 130);
-  sh.getRange(1, 1, 3, 6).setFontWeight("bold").setHorizontalAlignment("center");
-  sh.getRange(1, 1, 1, 6).merge().setFontSize(14);
-  sh.getRange(2, 1, 1, 6).merge().setFontSize(12);
-  sh.getRange(3, 1, 1, 6).merge();
-  sh.getRange(4, 1, 1, 6).setBackground("#1e3a5f").setFontColor("#ffffff").setFontWeight("bold").setHorizontalAlignment("center");
-  sh.getRange(4, 1, rows.length - 3, 6).setBorder(true, true, true, true, true, true, "#94a3b8", SpreadsheetApp.BorderStyle.SOLID);
-  if (rows.length > 4) {
-    sh.getRange(5, 2, rows.length - 4, 4).setNumberFormat("#,##0.00").setHorizontalAlignment("right");
-    sh.getRange(5, 6, rows.length - 4, 1).setHorizontalAlignment("center");
-  }
-  if (subGroupRowIdx > 0) {
-    sh.getRange(subGroupRowIdx, 1, 1, 6).merge().setBackground("#f8fafc").setFontWeight("bold");
-  }
-  sh.getRange(totalRowIdx, 1, 1, 6).setBackground("#f1f5f9").setFontWeight("bold");
-
-  // ตารางตรวจสอบบัญชีธนาคาร
-  var bankStart = totalRowIdx + 2;
-  var bankRows = [["ตรวจสอบบัญชีธนาคาร", "", ""], ["เลขบัญชี", "ชื่อบัญชี", "ยอดเงิน (บาท)"]];
-  var bankSum = 0;
-  (data.bankChecks || []).forEach(function (bc) {
-    var amt = Number(bc.amount) || 0;
-    bankSum += amt;
-    bankRows.push([bc.accountNo || "", bc.accountName || "", amt]);
-  });
-  bankRows.push(["รวมยอดเงินฝากธนาคาร", "", bankSum]);
-  sh.getRange(bankStart, 1, bankRows.length, 3).setValues(bankRows);
-  sh.getRange(bankStart, 1, 1, 3).merge().setFontWeight("bold").setFontSize(12);
-  sh.getRange(bankStart + 1, 1, 1, 3).setBackground("#1e3a5f").setFontColor("#ffffff").setFontWeight("bold").setHorizontalAlignment("center");
-  sh.getRange(bankStart + 1, 1, bankRows.length - 1, 3).setBorder(true, true, true, true, true, true, "#94a3b8", SpreadsheetApp.BorderStyle.SOLID);
-  if (bankRows.length > 2) {
-    sh.getRange(bankStart + 2, 3, bankRows.length - 2, 1).setNumberFormat("#,##0.00").setHorizontalAlignment("right");
-  }
-  sh.getRange(bankStart + bankRows.length - 1, 1, 1, 2).merge().setHorizontalAlignment("center");
-  sh.getRange(bankStart + bankRows.length - 1, 1, 1, 3).setBackground("#f1f5f9").setFontWeight("bold");
-}
-
-function renderLedgerSheet(ss, sname, ledger, schoolName) {
-  var sh = getOrCreateSheet(ss, sname);
-  sh.clear();
-  var allRows = [];
-  var styleBlocks = [];
-  (ledger.blocks || []).forEach(function (blk, bIdx) {
-    if (bIdx > 0) allRows.push(["", "", "", "", "", "", "", "", "", "", "", "", ""]);
-    var base = allRows.length + 1;
-    allRows.push([ledger.group || "", "", "", "", "", "", "", "", "", "", "", "", ""]);
-    allRows.push([(ledger.category || "") + " — " + (schoolName || ""), "", "", "", "", "", "", "", "", "", "", "", ""]);
-    allRows.push([blk.yearLabel || "", "", "", "ที่เอกสาร", "รายการ", "รับ", "จ่าย", "", "", "คงเหลือ", "", "", "หมายเหตุ"]);
-    allRows.push(["วัน", "เดือน", "ปี", "", "", "", "ลูกหนี้", "ค่าใช้จ่าย", "รวม", "เงินสด", "เงินฝากธนาคาร", "เงินฝากส่วนราชการฯ", ""]);
-    var sRec = 0, sDeb = 0, sExp = 0, lastB = { balCash: 0, balBank: 0, balGov: 0 };
-    (blk.entries || []).forEach(function (e) {
-      var rec = Number(e.receipt) || 0, deb = Number(e.debtor) || 0, exp = Number(e.expense) || 0;
-      sRec += rec; sDeb += deb; sExp += exp; lastB = e;
-      var isC = String(e.desc || "").indexOf("ยอดคงเหลือยกมา") !== -1;
-      allRows.push([
-        e.day || "", e.month || "", e.year || "", e.docNo || "", e.desc || "",
-        isC ? "" : (rec || ""), isC ? "" : (deb || ""), isC ? "" : (exp || ""), isC ? "" : ((deb + exp) || ""),
-        Number(e.balCash) || 0, Number(e.balBank) || 0, Number(e.balGov) || 0, e.note || ""
-      ]);
-    });
-    var totRow = allRows.length + 1;
-    allRows.push(["รวมทั้งสิ้น", "", "", "", "", sRec, sDeb, sExp, sDeb + sExp, Number(lastB.balCash) || 0, Number(lastB.balBank) || 0, Number(lastB.balGov) || 0, ""]);
-    styleBlocks.push({ base: base, totRow: totRow });
-  });
-  if (allRows.length === 0) return;
-  sh.getRange(1, 1, allRows.length, 13).setValues(allRows);
-  sh.setColumnWidths(1, 3, 48);
-  sh.setColumnWidth(4, 110);
-  sh.setColumnWidth(5, 280);
-  sh.setColumnWidths(6, 7, 115);
-  sh.setColumnWidth(13, 130);
-  styleBlocks.forEach(function (sb) {
-    sh.getRange(sb.base, 1, 1, 13).merge().setFontWeight("bold").setFontSize(13).setHorizontalAlignment("center");
-    sh.getRange(sb.base + 1, 1, 1, 13).merge().setFontWeight("bold").setHorizontalAlignment("center");
-    sh.getRange(sb.base + 2, 1, 2, 13).setBackground("#1e3a5f").setFontColor("#ffffff").setFontWeight("bold").setHorizontalAlignment("center").setVerticalAlignment("middle");
-    sh.getRange(sb.base + 2, 1, 1, 3).merge();
-    sh.getRange(sb.base + 2, 4, 2, 1).merge();
-    sh.getRange(sb.base + 2, 5, 2, 1).merge();
-    sh.getRange(sb.base + 2, 6, 2, 1).merge();
-    sh.getRange(sb.base + 2, 7, 1, 3).merge();
-    sh.getRange(sb.base + 2, 10, 1, 3).merge();
-    sh.getRange(sb.base + 2, 13, 2, 1).merge();
-    var dataCount = sb.totRow - (sb.base + 4) + 1;
-    sh.getRange(sb.base + 2, 1, dataCount + 2, 13).setBorder(true, true, true, true, true, true, "#94a3b8", SpreadsheetApp.BorderStyle.SOLID);
-    sh.getRange(sb.base + 4, 6, dataCount, 7).setNumberFormat("#,##0.00").setHorizontalAlignment("right");
-    sh.getRange(sb.totRow, 1, 1, 5).merge().setHorizontalAlignment("center");
-    sh.getRange(sb.totRow, 1, 1, 13).setBackground("#f1f5f9").setFontWeight("bold");
-  });
-}`;
-
-      async function pullFromGoogleSheets(silent = false) {
-        const cfg = loadGsConfig();
-        if (!cfg.url) {
-          if (!silent) {
-            const errEl = document.getElementById("gs-form-error");
-            errEl.textContent = "กรุณากรอก Google Apps Script Web App URL ก่อน";
-            errEl.style.display = "block";
-          }
-          return false;
-        }
-        try {
-          if (!silent) setStatus("กำลังดึงข้อมูลจาก Google Sheets...");
-          const res = await fetch(cfg.url, { method: "GET" });
-          const json = await res.json();
-          if (json && json.status === "ok" && json.data && json.data.ledgers && json.data.dailyRows) {
-            state = json.data;
-            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
-            dailyAsOfDate = "";
-            activeView = "daily";
-            selectedBlockIndex = "all";
-            setStatus("ซิงค์ข้อมูลจาก Google Sheets แล้ว");
-            renderAll();
-            return true;
-          } else if (json && json.status === "empty") {
-            if (!silent) setStatus("Google Sheets ยังไม่มีข้อมูล (กดส่งข้อมูลขึ้นเพื่อเริ่มต้น)");
-            return false;
-          } else {
-            if (!silent) setStatus("ไม่สามารถดึงข้อมูลจาก Google Sheets ได้");
-            return false;
-          }
-        } catch (err) {
-          if (!silent) setStatus("เชื่อมต่อ Google Sheets ไม่สำเร็จ กรุณาตรวจสอบ URL");
-          return false;
-        }
-      }
-
-      async function pushToGoogleSheets(silent = false) {
-        const cfg = loadGsConfig();
-        if (!cfg.url) return false;
-        try {
-          setStatus("กำลังซิงค์ขึ้น Google Sheets...");
-          const res = await fetch(cfg.url, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "save", data: state })
-          });
-          const json = await res.json();
-          if (json && json.status === "ok") {
-            setStatus("บันทึกและซิงค์ขึ้น Google Sheets แล้ว");
-            return true;
-          }
-          if (!silent) setStatus("ซิงค์ Google Sheets ไม่สำเร็จ");
-          return false;
-        } catch (err) {
-          if (!silent) setStatus("ไม่สามารถส่งข้อมูลขึ้น Google Sheets ได้");
-          return false;
-        }
-      }
-
-      function scheduleGsPush() {
-        const cfg = loadGsConfig();
-        if (!cfg.url || !cfg.autoSync) return;
-        clearTimeout(gsPushTimer);
-        gsPushTimer = setTimeout(() => {
-          pushToGoogleSheets(true);
-        }, 700);
-      }
-
-      function openGsModal() {
-        const cfg = loadGsConfig();
-        document.getElementById("gs-url").value = cfg.url || "";
-        document.getElementById("gs-auto-sync").checked = cfg.autoSync !== false;
-        document.getElementById("gs-script-code").value = GS_APPS_SCRIPT_CODE;
-        document.getElementById("gs-form-error").style.display = "none";
-        document.getElementById("gs-modal-backdrop").classList.add("open");
-      }
-      function closeGsModal() {
-        document.getElementById("gs-modal-backdrop").classList.remove("open");
-      }
-
-      document.getElementById("btn-gs-settings").addEventListener("click", openGsModal);
-      document.getElementById("gs-modal-close").addEventListener("click", closeGsModal);
-      document.getElementById("gs-cancel").addEventListener("click", closeGsModal);
-      document.getElementById("gs-form").addEventListener("submit", e => {
-        e.preventDefault();
-        const url = document.getElementById("gs-url").value.trim();
-        const autoSync = document.getElementById("gs-auto-sync").checked;
-        saveGsConfig({ url, autoSync });
-        closeGsModal();
-        setStatus(url ? "บันทึกการตั้งค่า Google Sheets แล้ว" : "ยกเลิกการเชื่อมต่อ Google Sheets แล้ว");
-      });
-      document.getElementById("btn-gs-pull").addEventListener("click", async () => {
-        const url = document.getElementById("gs-url").value.trim();
-        const autoSync = document.getElementById("gs-auto-sync").checked;
-        saveGsConfig({ url, autoSync });
-        document.getElementById("gs-form-error").style.display = "none";
-        const ok = await pullFromGoogleSheets(false);
-        if (ok) closeGsModal();
-      });
-      document.getElementById("btn-gs-push").addEventListener("click", async () => {
-        const url = document.getElementById("gs-url").value.trim();
-        const autoSync = document.getElementById("gs-auto-sync").checked;
-        if (!url) {
-          const errEl = document.getElementById("gs-form-error");
-          errEl.textContent = "กรุณากรอก Google Apps Script Web App URL ก่อน";
-          errEl.style.display = "block";
-          return;
-        }
-        saveGsConfig({ url, autoSync });
-        document.getElementById("gs-form-error").style.display = "none";
-        const ok = await pushToGoogleSheets(false);
-        if (ok) closeGsModal();
-      });
-      document.getElementById("btn-copy-gs-code").addEventListener("click", async () => {
-        const ta = document.getElementById("gs-script-code");
-        try {
-          await navigator.clipboard.writeText(ta.value);
-          setStatus("คัดลอกโค้ด Apps Script แล้ว");
-        } catch (e) {
-          ta.select();
-          document.execCommand("copy");
-          setStatus("คัดลอกโค้ด Apps Script แล้ว");
-        }
-      });
-
-      if (dataNotice) {
-        setStatus(dataNotice);
+      if (state.ledgers.length === 0 && state.dailyRows.length === 0) {
+        setStatus("ข้อมูลว่าง — กดนำเข้า Excel เพื่อเริ่มต้น");
         unlockApp();
       }
       renderAll();
-      if (loadGsConfig().url) {
-        pullFromGoogleSheets(true);
-      }
     })();
   </script>
 </body>

@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="about:invalid#zPythonSafez"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -126,13 +126,15 @@
     .btn-danger:hover { background: var(--danger-hover); }
     .btn-sm { padding: 4px 9px; font-size: 13px; border-radius: 5px; }
 
-    /* Print & Theme Dropdowns */
+    /* Print, Excel & Theme Dropdowns */
     .print-dropdown,
+    .excel-dropdown,
     .theme-dropdown {
       position: relative;
       display: inline-block;
     }
     .print-menu,
+    .excel-menu,
     .theme-menu {
       display: none;
       position: absolute;
@@ -160,6 +162,7 @@
       margin-bottom: 4px;
     }
     .print-dropdown::after,
+    .excel-dropdown::after,
     .theme-dropdown::after {
       content: "";
       position: absolute;
@@ -171,12 +174,16 @@
     .print-dropdown:hover .print-menu,
     .print-dropdown:focus-within .print-menu,
     .print-dropdown.open .print-menu,
+    .excel-dropdown:hover .excel-menu,
+    .excel-dropdown:focus-within .excel-menu,
+    .excel-dropdown.open .excel-menu,
     .theme-dropdown.open .theme-menu {
       display: flex;
       flex-direction: column;
       gap: 2px;
     }
     .print-menu-item,
+    .excel-menu-item,
     .theme-option {
       width: 100%;
       text-align: left;
@@ -194,6 +201,7 @@
       gap: 8px;
     }
     .print-menu-item:hover,
+    .excel-menu-item:hover,
     .theme-option:hover {
       background: var(--nav-active-bg);
       color: var(--brand);
@@ -908,9 +916,13 @@
       <button type="button" class="btn btn-light" id="btn-change-password">เปลี่ยนรหัสผ่าน</button>
       <button type="button" class="btn btn-light" id="btn-save-now">จัดเก็บบันทึก</button>
       <button type="button" class="btn btn-light" id="btn-link-local-json">เชื่อมไฟล์ data.json บนเครื่อง</button>
-      <button type="button" class="btn btn-light" id="btn-save-html">บันทึกไฟล์ HTML (รวมข้อมูล)</button>
-      <button type="button" class="btn btn-light" id="btn-import-excel">นำเข้า Excel</button>
-      <button type="button" class="btn btn-light" id="btn-export-excel">ส่งออก Excel</button>
+      <div class="excel-dropdown" id="excel-dropdown">
+        <button type="button" class="btn btn-light" id="btn-excel-menu" aria-haspopup="true" aria-expanded="false">นำเข้า/ส่งออก Excel ▾</button>
+        <div class="excel-menu" role="menu">
+          <button type="button" class="excel-menu-item" id="btn-import-excel" role="menuitem">นำเข้า Excel</button>
+          <button type="button" class="excel-menu-item" id="btn-export-excel" role="menuitem">ส่งออก Excel</button>
+        </div>
+      </div>
       <input type="file" id="excel-file-input" accept=".xlsx,.xls" style="display:none">
       <div class="print-dropdown" id="print-dropdown">
         <button type="button" class="btn btn-accent" id="btn-print" aria-haspopup="true" aria-expanded="false">พิมพ์เอกสาร ▾</button>
@@ -1268,8 +1280,6 @@
     </div>
   </div>
 
-  <script id="embedded-data" type="application/json">null</script>
-
   <script>
     (function () {
       const STORAGE_KEY = "school_control_register_clean_v1";
@@ -1444,33 +1454,14 @@
         return JSON.parse(JSON.stringify(obj));
       }
 
-      function readEmbeddedData() {
-        try {
-          const el = document.getElementById("embedded-data");
-          if (el && el.textContent) {
-            const parsed = JSON.parse(el.textContent);
-            if (parsed && parsed.ledgers && parsed.dailyRows) return parsed;
-          }
-        } catch (e) { /* ignore */ }
-        return null;
-      }
-
       function loadState() {
-        const embedded = readEmbeddedData();
-        let saved = null;
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.ledgers && parsed.dailyRows) saved = parsed;
+            if (parsed && parsed.ledgers && parsed.dailyRows) return parsed;
           }
         } catch (e) { /* ignore storage errors */ }
-
-        if (embedded && (!saved || (embedded._savedAt || 0) >= (saved._savedAt || 0))) {
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(embedded)); } catch (e) { /* ignore */ }
-          return embedded;
-        }
-        if (saved) return saved;
         return clone(EMPTY_DATA);
       }
 
@@ -2601,52 +2592,6 @@
       });
       document.getElementById("btn-save-now").addEventListener("click", () => saveState("จัดเก็บบันทึกข้อมูลเรียบร้อย"));
 
-      function saveAsSelfContainedHtml() {
-        state._savedAt = Date.now();
-        saveState("กำลังสร้างไฟล์ HTML (รวมข้อมูล)...");
-        const docClone = document.documentElement.cloneNode(true);
-
-        // Reset dynamic runtime containers so the saved HTML initializes cleanly on next open
-        ["nav-list", "paper-content", "view-actions", "print-bundle-container"].forEach(id => {
-          const el = docClone.querySelector("#" + id);
-          if (el) el.innerHTML = "";
-        });
-        const dynPrintStyle = docClone.querySelector("#dynamic-print-page-style");
-        if (dynPrintStyle) dynPrintStyle.remove();
-
-        const bodyEl = docClone.querySelector("body");
-        if (bodyEl) {
-          bodyEl.className = "app-locked";
-        }
-        const authGate = docClone.querySelector("#auth-gate");
-        if (authGate) authGate.classList.remove("hidden");
-        docClone.querySelectorAll(".modal-backdrop.open").forEach(m => m.classList.remove("open"));
-        docClone.querySelectorAll(".open").forEach(m => m.classList.remove("open"));
-
-        const statusEl = docClone.querySelector("#save-status");
-        if (statusEl) statusEl.textContent = "พร้อมใช้งาน";
-
-        const embeddedEl = docClone.querySelector("#embedded-data");
-        if (embeddedEl) {
-          embeddedEl.textContent = JSON.stringify(state).replace(/<\/script/gi, "<\\/script");
-        }
-
-        const htmlContent = "<!doctype html>\n" + docClone.outerHTML;
-        const blob = new Blob([htmlContent], { type: "text/html;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        const dateTag = new Date().toISOString().slice(0, 10);
-        a.href = url;
-        a.download = `ระบบทะเบียนคุมสถานศึกษา_${dateTag}.html`;
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        setStatus("บันทึกไฟล์ HTML (รวมข้อมูล) เรียบร้อย");
-      }
-
-      document.getElementById("btn-save-html").addEventListener("click", saveAsSelfContainedHtml);
-
       // Local data.json File Link (File System Access API for Chrome / Edge)
       function updateLocalJsonModalUi() {
         const box = document.getElementById("lj-status-box");
@@ -2771,16 +2716,27 @@
         setStatus("เปลี่ยนสีธีมแบบกำหนดเองแล้ว");
       });
 
+      // Excel Dropdown
+      const excelDropdown = document.getElementById("excel-dropdown");
+      document.getElementById("btn-excel-menu").addEventListener("click", e => {
+        e.stopPropagation();
+        printDropdown.classList.remove("open");
+        themeDropdown.classList.remove("open");
+        excelDropdown.classList.toggle("open");
+      });
+
       // Print Dropdown & Print Month Bundle
       const printDropdown = document.getElementById("print-dropdown");
       document.getElementById("btn-print").addEventListener("click", e => {
         e.stopPropagation();
         themeDropdown.classList.remove("open");
+        excelDropdown.classList.remove("open");
         printDropdown.classList.toggle("open");
       });
       document.addEventListener("click", () => {
         printDropdown.classList.remove("open");
         themeDropdown.classList.remove("open");
+        excelDropdown.classList.remove("open");
       });
 
       document.getElementById("btn-print-current").addEventListener("click", () => {
@@ -3084,14 +3040,66 @@
         window.print();
       });
 
-      // Export Excel (.xlsx)
+      function xmlEsc(s) {
+        return String(s === null || s === undefined ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;");
+      }
+
+      function buildSpreadsheetMlSheet(name, aoa, colWidths, merges) {
+        const safeName = xmlEsc(String(name || "Sheet").replace(/[\\/*?:[\]]/g, "_").slice(0, 31));
+        const mergeMap = new Map();
+        const skipSet = new Set();
+        (merges || []).forEach(m => {
+          const key = `${m.s.r},${m.s.c}`;
+          mergeMap.set(key, {
+            across: (m.e.c - m.s.c),
+            down: (m.e.r - m.s.r)
+          });
+          for (let r = m.s.r; r <= m.e.r; r++) {
+            for (let c = m.s.c; c <= m.e.c; c++) {
+              if (r !== m.s.r || c !== m.s.c) skipSet.add(`${r},${c}`);
+            }
+          }
+        });
+
+        let colsXml = (colWidths || []).map(w => `<Column ss:AutoFitWidth="0" ss:Width="${Math.round((w || 12) * 6.5)}"/>`).join("");
+        let rowsXml = "";
+        (aoa || []).forEach((row, rIdx) => {
+          rowsXml += "<Row>";
+          const len = row ? row.length : 0;
+          for (let cIdx = 0; cIdx < len; cIdx++) {
+            if (skipSet.has(`${rIdx},${cIdx}`)) continue;
+            const val = row[cIdx];
+            const mInfo = mergeMap.get(`${rIdx},${cIdx}`);
+            let mergeAttrs = "";
+            if (mInfo) {
+              if (mInfo.across > 0) mergeAttrs += ` ss:MergeAcross="${mInfo.across}"`;
+              if (mInfo.down > 0) mergeAttrs += ` ss:MergeDown="${mInfo.down}"`;
+            }
+            const idxAttr = ` ss:Index="${cIdx + 1}"`;
+            if (typeof val === "number" && !isNaN(val)) {
+              rowsXml += `<Cell${idxAttr}${mergeAttrs} ss:StyleID="sNum"><Data ss:Type="Number">${val}</Data></Cell>`;
+            } else if (val !== "" && val !== null && val !== undefined) {
+              rowsXml += `<Cell${idxAttr}${mergeAttrs}><Data ss:Type="String">${xmlEsc(val)}</Data></Cell>`;
+            } else if (mInfo) {
+              rowsXml += `<Cell${idxAttr}${mergeAttrs}><Data ss:Type="String"></Data></Cell>`;
+            }
+          }
+          rowsXml += "</Row>";
+        });
+        return `<Worksheet ss:Name="${safeName}"><Table>${colsXml}${rowsXml}</Table></Worksheet>`;
+      }
+
+      // Export Excel (.xlsx via SheetJS, or built-in .xls XML fallback when SheetJS is absent)
       function exportToExcel() {
-        if (typeof XLSX === "undefined") {
-          setStatus("ไม่สามารถโหลดไลบรารี Excel ได้ (กรุณาตรวจสอบแท็ก <script> SheetJS และอินเทอร์เน็ต)");
-          return;
-        }
+        const useSheetJs = typeof XLSX !== "undefined";
         try {
-        const wb = XLSX.utils.book_new();
+        const wb = useSheetJs ? XLSX.utils.book_new() : null;
+        const xmlSheets = [];
 
         // 1. Daily Report Sheet (matching uploaded template)
         const dailyAoa = [
@@ -3169,40 +3177,30 @@
         dailyAoa.push(["", "ลงชื่อ…................................................ ผู้รับเงิน"]);
         dailyAoa.push(["", "ลงชื่อ …...............................................หัวหน้าหน่วยงานย่อย"]);
 
-        const wsDaily = XLSX.utils.aoa_to_sheet(dailyAoa);
-        wsDaily["!cols"] = [
-          { wch: 48 }, // รายการ
-          { wch: 15 }, // เงินสด
-          { wch: 16 }, // เงินฝากธนาคาร
-          { wch: 18 }, // เงินฝากส่วนราชการฯ
-          { wch: 16 }, // รวม
-          { wch: 3 },
-          { wch: 3 },
-          { wch: 16 }, // เลขที่บัญชี
-          { wch: 3 },
-          { wch: 3 },
-          { wch: 3 },
-          { wch: 16 }, // ตรวจสอบบัญชี: เลขบัญชี
-          { wch: 16 }, // ยอดเงิน
-          { wch: 24 }  // ชื่อบัญชี
-        ];
-        wsDaily["!merges"] = [
+        const dailyCols = [48, 15, 16, 18, 16, 3, 3, 16, 3, 3, 3, 16, 16, 24];
+        const dailyMerges = [
           { s: { r: 0, c: 0 }, e: { r: 0, c: 4 } },
           { s: { r: 1, c: 0 }, e: { r: 1, c: 4 } },
           { s: { r: 2, c: 0 }, e: { r: 2, c: 4 } },
           { s: { r: 5, c: 11 }, e: { r: 5, c: 13 } }
         ];
-        // Format currency cells in Daily sheet
-        const dailyRange = XLSX.utils.decode_range(wsDaily["!ref"] || "A1:N1");
-        for (let R = 4; R <= dailyRange.e.r; R++) {
-          [1, 2, 3, 4, 12].forEach(C => {
-            const addr = XLSX.utils.encode_cell({ r: R, c: C });
-            if (wsDaily[addr] && typeof wsDaily[addr].v === "number") {
-              wsDaily[addr].z = "#,##0.00";
-            }
-          });
+        if (useSheetJs) {
+          const wsDaily = XLSX.utils.aoa_to_sheet(dailyAoa);
+          wsDaily["!cols"] = dailyCols.map(w => ({ wch: w }));
+          wsDaily["!merges"] = dailyMerges;
+          const dailyRange = XLSX.utils.decode_range(wsDaily["!ref"] || "A1:N1");
+          for (let R = 4; R <= dailyRange.e.r; R++) {
+            [1, 2, 3, 4, 12].forEach(C => {
+              const addr = XLSX.utils.encode_cell({ r: R, c: C });
+              if (wsDaily[addr] && typeof wsDaily[addr].v === "number") {
+                wsDaily[addr].z = "#,##0.00";
+              }
+            });
+          }
+          XLSX.utils.book_append_sheet(wb, wsDaily, "รายงานคงเหลือประจำวัน");
+        } else {
+          xmlSheets.push(buildSpreadsheetMlSheet("รายงานคงเหลือประจำวัน", dailyAoa, dailyCols, dailyMerges));
         }
-        XLSX.utils.book_append_sheet(wb, wsDaily, "รายงานคงเหลือประจำวัน");
 
         // 2. Ledger Sheets (matching uploaded template)
         const usedSheetNames = new Set(["รายงานคงเหลือประจำวัน", "สรุปยอดปัจจัยพื้นฐาน", "ทะเบียนคุมรายได้", "_meta"]);
@@ -3290,33 +3288,24 @@
             merges.push({ s: { r: totalR, c: 0 }, e: { r: totalR, c: 4 } });
           });
 
-          const ws = XLSX.utils.aoa_to_sheet(aoa);
-          ws["!cols"] = [
-            { wch: 6 },  // วัน
-            { wch: 8 },  // เดือน
-            { wch: 6 },  // ปี
-            { wch: 16 }, // ที่เอกสาร
-            { wch: 44 }, // รายการ
-            { wch: 14 }, // รับ
-            { wch: 13 }, // ลูกหนี้
-            { wch: 14 }, // ค่าใช้จ่าย
-            { wch: 14 }, // รวม
-            { wch: 13 }, // เงินสด
-            { wch: 16 }, // เงินฝากธนาคาร
-            { wch: 18 }, // เงินฝากส่วนราชการฯ
-            { wch: 18 }  // หมายเหตุ
-          ];
-          ws["!merges"] = merges;
-          const range = XLSX.utils.decode_range(ws["!ref"] || "A1:M1");
-          for (let R = 0; R <= range.e.r; R++) {
-            for (let C = 5; C <= 11; C++) {
-              const addr = XLSX.utils.encode_cell({ r: R, c: C });
-              if (ws[addr] && typeof ws[addr].v === "number") {
-                ws[addr].z = "#,##0.00";
+          const ledgerCols = [6, 8, 6, 16, 44, 14, 13, 14, 14, 13, 16, 18, 18];
+          if (useSheetJs) {
+            const ws = XLSX.utils.aoa_to_sheet(aoa);
+            ws["!cols"] = ledgerCols.map(w => ({ wch: w }));
+            ws["!merges"] = merges;
+            const range = XLSX.utils.decode_range(ws["!ref"] || "A1:M1");
+            for (let R = 0; R <= range.e.r; R++) {
+              for (let C = 5; C <= 11; C++) {
+                const addr = XLSX.utils.encode_cell({ r: R, c: C });
+                if (ws[addr] && typeof ws[addr].v === "number") {
+                  ws[addr].z = "#,##0.00";
+                }
               }
             }
+            XLSX.utils.book_append_sheet(wb, ws, sname);
+          } else {
+            xmlSheets.push(buildSpreadsheetMlSheet(sname, aoa, ledgerCols, merges));
           }
-          XLSX.utils.book_append_sheet(wb, ws, sname);
         });
 
         // 2.5 Optional summary sheets matching original workbook
@@ -3325,15 +3314,17 @@
         if (poorArea || poorEef) {
           const b1 = poorArea ? getLedgerLatestBalance(poorArea).total : 0;
           const b2 = poorEef ? getLedgerLatestBalance(poorEef).total : 0;
-          const wsPoor = XLSX.utils.aoa_to_sheet([
-            ["เขตพื้นที่", "กสศ.", "รวม"],
-            [b1, b2, Math.round((b1 + b2) * 100) / 100]
-          ]);
-          wsPoor["!cols"] = [{ wch: 16 }, { wch: 16 }, { wch: 16 }];
-          ["A2", "B2", "C2"].forEach(addr => {
-            if (wsPoor[addr]) wsPoor[addr].z = "#,##0.00";
-          });
-          XLSX.utils.book_append_sheet(wb, wsPoor, "สรุปยอดปัจจัยพื้นฐาน");
+          const poorAoa = [["เขตพื้นที่", "กสศ.", "รวม"], [b1, b2, Math.round((b1 + b2) * 100) / 100]];
+          if (useSheetJs) {
+            const wsPoor = XLSX.utils.aoa_to_sheet(poorAoa);
+            wsPoor["!cols"] = [{ wch: 16 }, { wch: 16 }, { wch: 16 }];
+            ["A2", "B2", "C2"].forEach(addr => {
+              if (wsPoor[addr]) wsPoor[addr].z = "#,##0.00";
+            });
+            XLSX.utils.book_append_sheet(wb, wsPoor, "สรุปยอดปัจจัยพื้นฐาน");
+          } else {
+            xmlSheets.push(buildSpreadsheetMlSheet("สรุปยอดปัจจัยพื้นฐาน", poorAoa, [16, 16, 16], []));
+          }
         }
 
         const revRows = state.dailyRows.filter(r => r.isSub);
@@ -3346,53 +3337,71 @@
             revAoa.push([r.name, "", "", t]);
           });
           revAoa.push([], [], [], ["รวม", "", "", Math.round(revSum * 100) / 100]);
-          const wsRev = XLSX.utils.aoa_to_sheet(revAoa);
-          wsRev["!cols"] = [{ wch: 36 }, { wch: 6 }, { wch: 6 }, { wch: 16 }];
-          for (let R = 1; R < revAoa.length; R++) {
-            const addr = XLSX.utils.encode_cell({ r: R, c: 3 });
-            if (wsRev[addr] && typeof wsRev[addr].v === "number") {
-              wsRev[addr].z = "#,##0.00";
+          if (useSheetJs) {
+            const wsRev = XLSX.utils.aoa_to_sheet(revAoa);
+            wsRev["!cols"] = [{ wch: 36 }, { wch: 6 }, { wch: 6 }, { wch: 16 }];
+            for (let R = 1; R < revAoa.length; R++) {
+              const addr = XLSX.utils.encode_cell({ r: R, c: 3 });
+              if (wsRev[addr] && typeof wsRev[addr].v === "number") {
+                wsRev[addr].z = "#,##0.00";
+              }
             }
+            XLSX.utils.book_append_sheet(wb, wsRev, "ทะเบียนคุมรายได้");
+          } else {
+            xmlSheets.push(buildSpreadsheetMlSheet("ทะเบียนคุมรายได้", revAoa, [36, 6, 6, 16], []));
           }
-          XLSX.utils.book_append_sheet(wb, wsRev, "ทะเบียนคุมรายได้");
         }
-
-        // 3. Hidden _meta sheet to preserve exact order, full names, shortNames, and IDs across export/import
-        const metaPayload = JSON.stringify({
-          version: 1,
-          schoolName: state.schoolName,
-          reportDate: state.reportDate,
-          preparerName: state.preparerName,
-          preparerRole: state.preparerRole,
-          directorName: state.directorName,
-          directorRole: state.directorRole,
-          ledgerOrder: ledgerMetaList,
-          dailyRowsMeta: state.dailyRows.map(r => ({
-            ledgerId: r.ledgerId || "",
-            name: r.name,
-            isSub: Boolean(r.isSub),
-            accountNo: r.accountNo || ""
-          })),
-          bankChecksOrder: state.bankChecks.map(b => ({
-            accountNo: b.accountNo,
-            accountName: b.accountName
-          }))
-        });
-        const metaChunks = [];
-        for (let i = 0; i < metaPayload.length; i += 10000) {
-          metaChunks.push([metaPayload.slice(i, i + 10000)]);
-        }
-        const wsMeta = XLSX.utils.aoa_to_sheet(metaChunks);
-        XLSX.utils.book_append_sheet(wb, wsMeta, "_meta");
-        if (!wb.Workbook) wb.Workbook = {};
-        if (!wb.Workbook.Sheets) wb.Workbook.Sheets = [];
-        wb.SheetNames.forEach((n, idx) => {
-          wb.Workbook.Sheets[idx] = { Hidden: n === "_meta" ? 1 : 0 };
-        });
 
         const dateTag = dailyAsOfDate || new Date().toISOString().slice(0, 10);
-        XLSX.writeFile(wb, `ทะเบียนคุมสถานศึกษา_${dateTag}.xlsx`);
-        setStatus("ส่งออกไฟล์ Excel เรียบร้อย");
+        if (useSheetJs) {
+          // 3. Hidden _meta sheet to preserve exact order, full names, shortNames, and IDs across export/import
+          const metaPayload = JSON.stringify({
+            version: 1,
+            schoolName: state.schoolName,
+            reportDate: state.reportDate,
+            preparerName: state.preparerName,
+            preparerRole: state.preparerRole,
+            directorName: state.directorName,
+            directorRole: state.directorRole,
+            ledgerOrder: ledgerMetaList,
+            dailyRowsMeta: state.dailyRows.map(r => ({
+              ledgerId: r.ledgerId || "",
+              name: r.name,
+              isSub: Boolean(r.isSub),
+              accountNo: r.accountNo || ""
+            })),
+            bankChecksOrder: state.bankChecks.map(b => ({
+              accountNo: b.accountNo,
+              accountName: b.accountName
+            }))
+          });
+          const metaChunks = [];
+          for (let i = 0; i < metaPayload.length; i += 10000) {
+            metaChunks.push([metaPayload.slice(i, i + 10000)]);
+          }
+          const wsMeta = XLSX.utils.aoa_to_sheet(metaChunks);
+          XLSX.utils.book_append_sheet(wb, wsMeta, "_meta");
+          if (!wb.Workbook) wb.Workbook = {};
+          if (!wb.Workbook.Sheets) wb.Workbook.Sheets = [];
+          wb.SheetNames.forEach((n, idx) => {
+            wb.Workbook.Sheets[idx] = { Hidden: n === "_meta" ? 1 : 0 };
+          });
+
+          XLSX.writeFile(wb, `ทะเบียนคุมสถานศึกษา_${dateTag}.xlsx`);
+          setStatus("ส่งออกไฟล์ Excel (.xlsx) เรียบร้อย");
+        } else {
+          const xmlDoc = `<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n<Styles><Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="TH Sarabun New" ss:Size="14"/></Style><Style ss:ID="sNum"><NumberFormat ss:Format="#,##0.00"/></Style></Styles>\n${xmlSheets.join("\n")}\n</Workbook>`;
+          const blob = new Blob(["\uFEFF" + xmlDoc], { type: "application/vnd.ms-excel;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `ทะเบียนคุมสถานศึกษา_${dateTag}.xls`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          setStatus("ส่งออกไฟล์ Excel (.xls) เรียบร้อย");
+        }
         } catch (err) {
           setStatus("ส่งออก Excel ไม่สำเร็จ: " + (err && err.message ? err.message : "เกิดข้อผิดพลาด"));
         }

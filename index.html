@@ -3049,12 +3049,7 @@
           .replace(/'/g, "&apos;");
       }
 
-      function buildSpreadsheetMlSheet(name, aoa, colWidths, merges, opts) {
-        const options = opts || {};
-        const styleMap = options.styleMap || {};
-        const rowBreaks = options.rowBreaks || [];
-        const orientation = options.orientation || "Landscape";
-        const fitHeight = options.fitHeight !== undefined ? options.fitHeight : 0;
+      function buildSpreadsheetMlSheet(name, aoa, colWidths, merges) {
         const safeName = xmlEsc(String(name || "Sheet").replace(/[\\/*?:[\]]/g, "_").slice(0, 31));
         const mergeMap = new Map();
         const skipSet = new Set();
@@ -3075,41 +3070,28 @@
         let rowsXml = "";
         (aoa || []).forEach((row, rIdx) => {
           rowsXml += "<Row>";
-          let len = row ? row.length : 0;
-          for (let c = 0; c < (colWidths ? colWidths.length : 14); c++) {
-            if (styleMap[`${rIdx},${c}`] && c + 1 > len) len = c + 1;
-          }
+          const len = row ? row.length : 0;
           for (let cIdx = 0; cIdx < len; cIdx++) {
             if (skipSet.has(`${rIdx},${cIdx}`)) continue;
-            const val = row ? row[cIdx] : "";
+            const val = row[cIdx];
             const mInfo = mergeMap.get(`${rIdx},${cIdx}`);
             let mergeAttrs = "";
             if (mInfo) {
               if (mInfo.across > 0) mergeAttrs += ` ss:MergeAcross="${mInfo.across}"`;
               if (mInfo.down > 0) mergeAttrs += ` ss:MergeDown="${mInfo.down}"`;
             }
-            const customStyle = styleMap[`${rIdx},${cIdx}`];
             const idxAttr = ` ss:Index="${cIdx + 1}"`;
             if (typeof val === "number" && !isNaN(val)) {
-              const st = customStyle || "sNum";
-              rowsXml += `<Cell${idxAttr}${mergeAttrs} ss:StyleID="${st}"><Data ss:Type="Number">${val}</Data></Cell>`;
+              rowsXml += `<Cell${idxAttr}${mergeAttrs} ss:StyleID="sNum"><Data ss:Type="Number">${val}</Data></Cell>`;
             } else if (val !== "" && val !== null && val !== undefined) {
-              const stAttr = customStyle ? ` ss:StyleID="${customStyle}"` : "";
-              rowsXml += `<Cell${idxAttr}${mergeAttrs}${stAttr}><Data ss:Type="String">${xmlEsc(val)}</Data></Cell>`;
-            } else if (mInfo || customStyle) {
-              const stAttr = customStyle ? ` ss:StyleID="${customStyle}"` : "";
-              rowsXml += `<Cell${idxAttr}${mergeAttrs}${stAttr}><Data ss:Type="String"></Data></Cell>`;
+              rowsXml += `<Cell${idxAttr}${mergeAttrs}><Data ss:Type="String">${xmlEsc(val)}</Data></Cell>`;
+            } else if (mInfo) {
+              rowsXml += `<Cell${idxAttr}${mergeAttrs}><Data ss:Type="String"></Data></Cell>`;
             }
           }
           rowsXml += "</Row>";
         });
-
-        const wsOptsXml = `<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel"><PageSetup><Layout x:Orientation="${orientation}"/><PageMargins x:Bottom="0.4" x:Left="0.4" x:Right="0.4" x:Top="0.4"/></PageSetup><FitToPage/><Print><ValidPrinterInfo/><PaperSizeIndex>9</PaperSizeIndex><FitWidth>1</FitWidth><FitHeight>${fitHeight}</FitHeight></Print></WorksheetOptions>`;
-        const breaksXml = rowBreaks.length > 0
-          ? `<PageBreaks xmlns="urn:schemas-microsoft-com:office:excel"><RowBreaks>${rowBreaks.map(r => `<RowBreak><Row>${r}</Row></RowBreak>`).join("")}</RowBreaks></PageBreaks>`
-          : "";
-
-        return `<Worksheet ss:Name="${safeName}"><Table>${colsXml}${rowsXml}</Table>${wsOptsXml}${breaksXml}</Worksheet>`;
+        return `<Worksheet ss:Name="${safeName}"><Table>${colsXml}${rowsXml}</Table></Worksheet>`;
       }
 
       // Export Excel (.xlsx via SheetJS, or built-in .xls XML fallback when SheetJS is absent)
@@ -3217,42 +3199,7 @@
           }
           XLSX.utils.book_append_sheet(wb, wsDaily, "รายงานคงเหลือประจำวัน");
         } else {
-          const dailyStyleMap = {};
-          dailyStyleMap["0,0"] = "sTitle";
-          dailyStyleMap["1,0"] = "sSubTitle";
-          dailyStyleMap["2,0"] = "sSubTitle";
-          for (let c = 0; c <= 4; c++) dailyStyleMap[`3,${c}`] = "sTh";
-
-          const dailyTotalRowIdx = dailyAoa.findIndex((row, idx) => idx >= 5 && row && row[0] === "รวม");
-          for (let r = 5; r < dailyTotalRowIdx; r++) {
-            const row = dailyAoa[r] || [];
-            if (row[0] === "เงินรายได้สถานศึกษา") {
-              for (let c = 0; c <= 4; c++) dailyStyleMap[`${r},${c}`] = "sGroup";
-            } else {
-              dailyStyleMap[`${r},0`] = "sTd";
-              for (let c = 1; c <= 4; c++) dailyStyleMap[`${r},${c}`] = "sTdNum";
-            }
-          }
-          if (dailyTotalRowIdx !== -1) {
-            dailyStyleMap[`${dailyTotalRowIdx},0`] = "sTotalText";
-            for (let c = 1; c <= 4; c++) dailyStyleMap[`${dailyTotalRowIdx},${c}`] = "sTotalNum";
-          }
-
-          // Bank check box styles (cols 11..13)
-          dailyStyleMap["5,11"] = "sSubTitle";
-          for (let c = 11; c <= 13; c++) dailyStyleMap[`6,${c}`] = "sTh";
-          for (let idx = 0; idx < state.bankChecks.length; idx++) {
-            const r = 7 + idx;
-            dailyStyleMap[`${r},11`] = "sTdCenter";
-            dailyStyleMap[`${r},12`] = "sTdNum";
-            dailyStyleMap[`${r},13`] = "sTd";
-          }
-
-          xmlSheets.push(buildSpreadsheetMlSheet("รายงานคงเหลือประจำวัน", dailyAoa, dailyCols, dailyMerges, {
-            styleMap: dailyStyleMap,
-            orientation: "Landscape",
-            fitHeight: 1
-          }));
+          xmlSheets.push(buildSpreadsheetMlSheet("รายงานคงเหลือประจำวัน", dailyAoa, dailyCols, dailyMerges));
         }
 
         // 2. Ledger Sheets (matching uploaded template)
@@ -3376,12 +3323,7 @@
             }
             XLSX.utils.book_append_sheet(wb, ws, sname);
           } else {
-            xmlSheets.push(buildSpreadsheetMlSheet(sname, aoa, ledgerCols, merges, {
-              styleMap: ledgerStyleMap,
-              rowBreaks: ledgerRowBreaks,
-              orientation: "Landscape",
-              fitHeight: 0
-            }));
+            xmlSheets.push(buildSpreadsheetMlSheet(sname, aoa, ledgerCols, merges));
           }
         });
 
@@ -3467,19 +3409,7 @@
           XLSX.writeFile(wb, `ทะเบียนคุมสถานศึกษา_${dateTag}.xlsx`);
           setStatus("ส่งออกไฟล์ Excel (.xlsx) เรียบร้อย");
         } else {
-          const xmlStyles = `<Styles>
-            <Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="TH Sarabun New" ss:Size="14"/><Alignment ss:Vertical="Center"/></Style>
-            <Style ss:ID="sTitle"><Font ss:FontName="TH Sarabun New" ss:Size="16" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
-            <Style ss:ID="sSubTitle"><Font ss:FontName="TH Sarabun New" ss:Size="15" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/></Style>
-            <Style ss:ID="sTh"><Font ss:FontName="TH Sarabun New" ss:Size="14" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/><Interior ss:Color="#f1f5f9" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-            <Style ss:ID="sTd"><Font ss:FontName="TH Sarabun New" ss:Size="14"/><Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-            <Style ss:ID="sTdCenter"><Font ss:FontName="TH Sarabun New" ss:Size="14"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-            <Style ss:ID="sTdNum"><Font ss:FontName="TH Sarabun New" ss:Size="14"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="#,##0.00"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-            <Style ss:ID="sGroup"><Font ss:FontName="TH Sarabun New" ss:Size="14" ss:Bold="1"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/><Interior ss:Color="#f8fafc" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-            <Style ss:ID="sTotalText"><Font ss:FontName="TH Sarabun New" ss:Size="14" ss:Bold="1"/><Alignment ss:Horizontal="Center" ss:Vertical="Center"/><Interior ss:Color="#f1f5f9" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="3"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-            <Style ss:ID="sTotalNum"><Font ss:FontName="TH Sarabun New" ss:Size="14" ss:Bold="1"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="#,##0.00"/><Interior ss:Color="#f1f5f9" ss:Pattern="Solid"/><Borders><Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="3"/><Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/><Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/></Borders></Style>
-            <Style ss:ID="sNum"><Font ss:FontName="TH Sarabun New" ss:Size="14"/><NumberFormat ss:Format="#,##0.00"/></Style>
-          </Styles>`;
+          const xmlStyles = `<Styles><Style ss:ID="Default" ss:Name="Normal"><Font ss:FontName="TH Sarabun New" ss:Size="14"/></Style><Style ss:ID="sNum"><NumberFormat ss:Format="#,##0.00"/></Style></Styles>`;
           const xmlDoc = `<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n${xmlStyles}\n${xmlSheets.join("\n")}\n</Workbook>`;
           const blob = new Blob(["\uFEFF" + xmlDoc], { type: "application/vnd.ms-excel;charset=utf-8" });
           const url = URL.createObjectURL(blob);

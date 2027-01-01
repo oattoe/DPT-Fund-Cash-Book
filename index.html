@@ -1243,6 +1243,7 @@
 
   <script>
     (async function () {
+      const API_URL = "https://script.google.com/macros/s/AKfycbzbc3l122zq38RpxSkvIZUtwnIk_tiUtW8HXWNnmFupOwFNUTEJKL9PuZ0OU0kNeK3K0g/exec";
       const STORAGE_KEY = "school_control_register_v1";
       const THEME_STORAGE_KEY = "school_control_register_theme_v1";
       const AUTH_STORAGE_KEY = "school_control_register_auth_v1";
@@ -1414,14 +1415,22 @@
       let BASE_DATA = EMPTY_DATA;
       let dataNotice = "";
       try {
-        const response = await fetch("./data.json");
+        setStatus("กำลังโหลดข้อมูลจากระบบออนไลน์...");
+        const response = await fetch(API_URL);
         if (response.ok) {
-          BASE_DATA = await response.json();
+          const cloudData = await response.json();
+          if (cloudData && cloudData.ledgers && cloudData.dailyRows) {
+            BASE_DATA = cloudData;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+            setStatus("ซิงค์ข้อมูลออนไลน์ล่าสุดแล้ว");
+          } else {
+            dataNotice = "ยังไม่มีข้อมูลบนระบบออนไลน์ (นำเข้า Excel หรือเพิ่มทะเบียนคุมเพื่อเริ่มต้น)";
+          }
         } else {
-          dataNotice = "ไม่พบไฟล์ data.json (นำเข้า Excel เพื่อเริ่มต้น)";
+          dataNotice = "ไม่สามารถโหลดข้อมูลจากระบบออนไลน์ได้";
         }
       } catch (e) {
-        dataNotice = "ไม่พบไฟล์ data.json (โหมดแสดงตัวอย่าง)";
+        dataNotice = "โหมดออฟไลน์ (ใช้ข้อมูลในเครื่อง)";
       }
 
       function clone(obj) {
@@ -1449,12 +1458,19 @@
       let editingTx = null; // { ledgerId, blockIdx, entryIdx }
       let confirmCallback = null;
 
-      function saveState(label) {
+      async function saveState(label) {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          setStatus(label || "จัดเก็บบันทึกแล้ว");
+          setStatus("กำลังบันทึกข้อมูลออนไลน์...");
+          await fetch(API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(state)
+          });
+          setStatus(label || "จัดเก็บบันทึกออนไลน์เรียบร้อย");
         } catch (e) {
-          setStatus("บันทึกในหน่วยความจำ (ไม่สามารถเขียน LocalStorage)");
+          setStatus("บันทึกในเครื่องแล้ว (แต่ไม่สามารถซิงค์ออนไลน์ได้)");
         }
       }
 

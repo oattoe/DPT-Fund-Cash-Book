@@ -1,13 +1,13 @@
-<!doctype html>
-<html lang="th">
-<head>
-  <meta charset="utf-8">
+<!DOCTYPE html>
+<!-- saved from url=(0243)file:///Users/oattoe/Downloads/%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%9A%E0%B8%97%E0%B8%B0%E0%B9%80%E0%B8%9A%E0%B8%B5%E0%B8%A2%E0%B8%99%E0%B8%84%E0%B8%B8%E0%B8%A1%E0%B8%AA%E0%B8%96%E0%B8%B2%E0%B8%99%E0%B8%A8%E0%B8%B6%E0%B8%81%E0%B8%A9%E0%B8%B2.html -->
+<html lang="th" style="--brand: #1e3a5f; --brand-hover: #152a45; --accent: #0284c7; --accent-hover: #0369a1; --bg: #f1f5f9; --nav-active-bg: #e0f2fe;"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ระบบทะเบียนคุมสถานศึกษา</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com/">
+  <link rel="preconnect" href="https://fonts.gstatic.com/" crossorigin="">
+  <link href="./ระบบทะเบียนคุมสถานศึกษา_files/css2" rel="stylesheet">
+  <script src="./ระบบทะเบียนคุมสถานศึกษา_files/xlsx.full.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -855,10 +855,10 @@
       }
     }
   </style>
-<style data-link-removed-style>a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style></head>
-<body class="app-locked">
+<style data-link-removed-style="">a[data-link-removed],a[href*="zPythonSafez"]:not([onclick]){pointer-events:none!important;cursor:default!important;opacity:.6}</style><style id="dynamic-print-page-style">@page { size: A4 portrait; margin: 10mm 12mm; }</style></head>
+<body class="">
 
-  <div class="auth-gate" id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+  <div class="auth-gate hidden" id="auth-gate" role="dialog" aria-modal="true" aria-labelledby="auth-title">
     <div class="auth-card">
       <div class="auth-card-head">
         <h2 id="auth-title">ระบบทะเบียนคุมสถานศึกษา</h2>
@@ -868,11 +868,11 @@
         <div class="form-group">
           <label for="auth-password-input">รหัสผ่าน</label>
           <div class="auth-input-wrap">
-            <input type="password" id="auth-password-input" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required autofocus>
+            <input type="password" id="auth-password-input" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required="" autofocus="">
             <button type="button" class="btn btn-secondary btn-sm" id="auth-toggle-vis">แสดง</button>
           </div>
         </div>
-        <div class="form-error" id="auth-error" style="margin-top:0;"></div>
+        <div class="form-error" id="auth-error" style="margin-top: 0px; display: none;"></div>
         <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center;">เข้าสู่ระบบ</button>
       </form>
     </div>
@@ -882,17 +882,17 @@
     <div class="topbar-brand">
       <img src="data:image/png;base64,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" alt="โลโก้โรงเรียนวัดดอนโพธิ์ทอง" class="topbar-logo">
       <div class="topbar-title">
-        <h1 id="topbar-school">ระบบทะเบียนคุมสถานศึกษา</h1>
+        <h1 id="topbar-school">ระบบทะเบียนคุมสถานศึกษา — โรงเรียนวัดดอนโพธิ์ทอง</h1>
         <span>ทะเบียนคุมงบประมาณระบบบัญชี เงินอุดหนุน และเงินรายได้สถานศึกษา</span>
       </div>
     </div>
     <div class="topbar-actions">
-      <span id="save-status" class="save-status">พร้อมใช้งาน</span>
+      <span id="save-status" class="save-status">บันทึกในเครื่องแล้ว (แต่ไม่สามารถซิงค์ออนไลน์ได้)</span>
       <div class="theme-dropdown" id="theme-dropdown">
         <button type="button" class="btn btn-light" id="btn-theme-picker" aria-haspopup="true" aria-expanded="false">สีธีม ▾</button>
         <div class="theme-menu" role="menu">
           <div class="theme-menu-title">เลือกสีธีมระบบ</div>
-          <button type="button" class="theme-option" data-theme="navy" role="menuitem"><span class="theme-dot" style="background:#1e3a5f"></span>น้ำเงินกรมท่า (มาตรฐาน)</button>
+          <button type="button" class="theme-option active" data-theme="navy" role="menuitem"><span class="theme-dot" style="background:#1e3a5f"></span>น้ำเงินกรมท่า (มาตรฐาน)</button>
           <button type="button" class="theme-option" data-theme="emerald" role="menuitem"><span class="theme-dot" style="background:#065f46"></span>เขียวมรกต</button>
           <button type="button" class="theme-option" data-theme="indigo" role="menuitem"><span class="theme-dot" style="background:#3730a3"></span>ม่วงคราม</button>
           <button type="button" class="theme-option" data-theme="crimson" role="menuitem"><span class="theme-dot" style="background:#7f1d1d"></span>แดงเลือดหมู</button>
@@ -930,7 +930,133 @@
           <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-nav-reorder" style="justify-content:center;">จัดลำดับ</button>
         </div>
       </div>
-      <nav class="nav-list" id="nav-list"></nav>
+      <nav class="nav-list" id="nav-list">
+          <div class="nav-group-label">รายงานหลัก</div>
+          <button type="button" class="nav-item active" data-view="daily">
+            <span>รายงานเงินคงเหลือประจำวัน</span>
+            <span class="nav-item-bal">0.00</span>
+          </button>
+        <div class="nav-group-label">ทะเบียนคุมนอกงบประมาณ (15)</div>
+              <button type="button" class="nav-item " data-view="เงินอุดหนุน ค่าใช้จ่ายรายหัว" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินอุดหนุน ค่าใช้จ่ายรายหัว</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินอุดหนุน ปัจจัยพื้นฐาน" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินอุดหนุน ปัจจัยพื้นฐาน</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินอุดหนุน ปัจจัยพื้นฐาน ยากจน" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินอุดหนุน ปัจจัยพื้นฐาน ยากจน</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินอุดหนุน อาหารกลางวัน" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินอุดหนุน อาหารกลางวัน</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="กองทุนอาหารกลางวันเพื่อเพิ่มผลผ" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">กองทุนอาหารกลางวันเพื่อเพิ่มผลผ</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินอุดหนุนจากท้องถิ่น" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินอุดหนุนจากท้องถิ่น</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินประกันสัญญา" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินประกันสัญญา</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินนอกงบประมาณอื่น ๆ" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินนอกงบประมาณอื่น ๆ</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินอุดหนุน ค่าหนังสือเรียน ตาม" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินอุดหนุน ค่าหนังสือเรียน ตาม</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินอุดหนุน ค่าเครื่องแบบนักเรี" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินอุดหนุน ค่าเครื่องแบบนักเรี</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินอุดหนุน ค่าอุปกรณ์การเรียน " data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินอุดหนุน ค่าอุปกรณ์การเรียน </span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินอุดหนุน กิจกรรมพัฒนาผู้เรีย" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินอุดหนุน กิจกรรมพัฒนาผู้เรีย</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินบำรุงลูกเสือ เนตรนารี ยุวกา" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินบำรุงลูกเสือ เนตรนารี ยุวกา</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="ภาษี ณ ที่จ่าย" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">ภาษี ณ ที่จ่าย</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="รายได้แผ่นดิน" data-group="nb">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">รายได้แผ่นดิน</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            <div class="nav-group-label">เงินรายได้สถานศึกษา (9)</div>
+              <button type="button" class="nav-item " data-view="เงินรายได้การหาประโยชน์ในทรัพย์" data-group="rev">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินรายได้การหาประโยชน์ในทรัพย์</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินบริจาคไม่ระบุวัตถุประสงค์" data-group="rev">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินบริจาคไม่ระบุวัตถุประสงค์</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินกองทุนประชารัฐ" data-group="rev">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินกองทุนประชารัฐ</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินรายได้ค่าปรับจากการผิดสัญญา" data-group="rev">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินรายได้ค่าปรับจากการผิดสัญญา</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินบริจาคเพื่อการศึกษา" data-group="rev">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินบริจาคเพื่อการศึกษา</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินบริจาคเพื่ออาหารกลางวัน" data-group="rev">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินบริจาคเพื่ออาหารกลางวัน</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินบริจาคเพื่องานวันเด็ก" data-group="rev">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินบริจาคเพื่องานวันเด็ก</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินบริจาคเพื่อทุนการศึกษา" data-group="rev">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินบริจาคเพื่อทุนการศึกษา</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            
+              <button type="button" class="nav-item " data-view="เงินอื่นๆ" data-group="rev">
+                <span style="display:flex; align-items:center; min-width:0; overflow:hidden; text-overflow:ellipsis;">เงินอื่นๆ</span>
+                <span class="nav-item-bal">0.00</span>
+              </button>
+            </nav>
     </aside>
 
     <main class="main-area">
@@ -939,10 +1065,344 @@
           <strong id="active-view-title">รายงานเงินคงเหลือประจำวัน</strong>
           <select id="period-filter" class="filter-select" style="display:none" aria-label="เลือกเดือนบัญชี"></select>
         </div>
-        <div class="toolbar-right" id="view-actions"></div>
+        <div class="toolbar-right" id="view-actions">
+            <label for="daily-as-of-date" style="font-size:13px; font-weight:600; color:var(--muted);">ณ วันที่:</label>
+            <input type="date" id="daily-as-of-date" class="filter-select" value="" aria-label="เลือกวันที่รายงานคงเหลือประจำวัน">
+            <button type="button" class="btn btn-secondary" id="btn-daily-latest">ยอดล่าสุด</button>
+            <button type="button" class="btn btn-secondary" id="btn-toggle-daily-reorder">จัดลำดับรายการ</button>
+          </div>
       </div>
 
-      <section class="paper-card" id="paper-content"></section>
+      <section class="paper-card" id="paper-content">
+          <div class="daily-print-wrap">
+            <div class="doc-header">
+              <h2>โรงเรียนวัดดอนโพธิ์ทอง</h2>
+              <p><strong>รายงานเงินคงเหลือประจำวัน</strong></p>
+              <p>ประจำ วันพฤหัสบดี ที่ 1 ตุลาคม พ.ศ. 2570</p>
+            </div>
+
+            <div class="table-wrap">
+              <table class="gov-table daily-main-table">
+                <thead>
+                  <tr>
+                    <th style="min-width:260px;">รายการ</th>
+                    <th style="width:135px;">เงินสด</th>
+                    <th style="width:135px;">เงินฝากธนาคาร</th>
+                    <th style="width:135px;">เงินฝาก<br>ส่วนราชการผู้เบิก</th>
+                    <th style="width:135px;">รวม</th>
+                    <th class="no-print" style="width:130px;">เลขที่บัญชี</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  
+            <tr class="" data-daily-idx="0" data-is-sub="0">
+              <td>เงินอุดหนุน ค่าใช้จ่ายรายหัว</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">747-1-00969-1</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="1" data-is-sub="0">
+              <td>เงินอุดหนุน ปัจจัยพื้นฐาน</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">747-1-00969-1</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="2" data-is-sub="0">
+              <td>เงินอุดหนุน ปัจจัยพื้นฐาน ยากจนแบบมีเงื่อนไข (กสศ.)</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-0-55772-0</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="3" data-is-sub="0">
+              <td>เงินอุดหนุน อาหารกลางวัน</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-1-57232-4</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="4" data-is-sub="0">
+              <td>กองทุนอาหารกลางวันเพื่อเพิ่มผลผลิต</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-0-19947-6</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="5" data-is-sub="0">
+              <td>เงินอุดหนุนจากท้องถิ่น</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-1-71302-5</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="6" data-is-sub="0">
+              <td>เงินประกันสัญญา</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">-</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="7" data-is-sub="0">
+              <td>เงินนอกงบประมาณอื่น ๆ</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">747-1-00969-1</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="8" data-is-sub="0">
+              <td>เงินอุดหนุน ค่าหนังสือเรียน ตามนโยบายเรียนฟรี 15 ปี</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">747-1-00969-1</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="9" data-is-sub="0">
+              <td>เงินอุดหนุน ค่าเครื่องแบบนักเรียน ตามนโยบายเรียนฟรี 15 ปี</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">747-1-00969-1</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="10" data-is-sub="0">
+              <td>เงินอุดหนุน ค่าอุปกรณ์การเรียน ตามนโยบายเรียนฟรี 15 ปี</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">747-1-00969-1</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="11" data-is-sub="0">
+              <td>เงินอุดหนุน กิจกรรมพัฒนาผู้เรียน ตามนโยบายเรียนฟรี 15 ปี</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">747-1-00969-1</td>
+            </tr>
+          
+            <tr class="" data-daily-idx="12" data-is-sub="0">
+              <td>เงินบำรุงลูกเสือ เนตรนารี ยุวกาชาด</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-1-71302-5</td>
+            </tr>
+          <tr class="group-row"><td colspan="6">เงินรายได้สถานศึกษา</td></tr>
+            <tr class="sub-row" data-daily-idx="13" data-is-sub="1">
+              <td>เงินรายได้การหาประโยชน์ในทรัพย์สิน</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-1-71302-5</td>
+            </tr>
+          
+            <tr class="sub-row" data-daily-idx="14" data-is-sub="1">
+              <td>เงินบริจาคไม่ระบุวัตถุประสงค์</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-1-71302-5</td>
+            </tr>
+          
+            <tr class="sub-row" data-daily-idx="15" data-is-sub="1">
+              <td>เงินกองทุนประชารัฐ</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">513-0-28690-8</td>
+            </tr>
+          
+            <tr class="sub-row" data-daily-idx="16" data-is-sub="1">
+              <td>เงินรายได้ค่าปรับจากการผิดสัญญา</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-1-71302-5</td>
+            </tr>
+          
+            <tr class="sub-row" data-daily-idx="17" data-is-sub="1">
+              <td>เงินบริจาคเพื่องานวันเด็ก</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-1-71302-5</td>
+            </tr>
+          
+            <tr class="sub-row" data-daily-idx="18" data-is-sub="1">
+              <td>เงินบริจาคเพื่อทุนการศึกษา</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-1-71302-5</td>
+            </tr>
+          
+            <tr class="sub-row" data-daily-idx="19" data-is-sub="1">
+              <td>เงินอื่นๆ</td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><span class="muted-zero">-</span></td>
+              <td class="num"><strong>0.00</strong></td>
+              <td class="center no-print">710-1-71302-5</td>
+            </tr>
+          
+                  <tr class="total-row">
+                    <td class="center">รวมทั้งสิ้น</td>
+                    <td class="num">0.00</td>
+                    <td class="num">0.00</td>
+                    <td class="num">0.00</td>
+                    <td class="num">0.00</td>
+                    <td class="no-print"></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="sig-section sig-right">
+              <div></div>
+              <div class="sig-box">
+                <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">ผู้จัดทำรายงาน</span></div>
+                <div>(นายภาคภูมิ สุภศรี)</div>
+                <div>เจ้าหน้าที่การเงินบัญชี</div>
+              </div>
+            </div>
+
+            <div class="committee-box">
+              <div>คณะกรรมการเก็บรักษาเงินได้ตรวจนับเงินสดคงเหลือประจำวัน และเอกสารแทนตัวเงินถูกต้องตามรายการข้างต้น และได้นำเงินสดเอกสารตัวแทนเงิน เก็บรักษาไว้ในตู้นิรภัยเป็นที่เรียบร้อยแล้ว</div>
+              <div class="committee-sigs">
+                <div>...............................................<br>กรรมการ</div>
+                <div>...............................................<br>กรรมการ</div>
+                <div>...............................................<br>กรรมการ</div>
+              </div>
+              <div class="sig-section sig-right" style="margin-top:14px;">
+                <div></div>
+                <div class="sig-box">
+                  <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">หัวหน้าหน่วยงานย่อย</span></div>
+                  <div>(นางพรณภัสส์ อินรอดวงศ์)</div>
+                  <div style="white-space:pre-line;">ผู้อำนวยการโรงเรียนวัดอุทุมพราราม
+รักษาการในตำแหน่งผู้อำนวยการโรงเรียนวัดดอนโพธิ์ทอง</div>
+                </div>
+              </div>
+              <div style="margin-top:14px;">
+                <div>ข้าพเจ้า/ ผู้ได้รับมอบหมาย ได้รับเงินสดและเอกสารแทนตัวเงินตามรายการข้างต้นแล้วเมื่อ ...............................................</div>
+                <div class="sig-section sig-right" style="margin-top:8px;">
+                  <div></div>
+                  <div class="sig-box sig-stack">
+                    <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">ผู้รับเงิน</span></div>
+                    <div class="sig-line"><span class="sig-prefix">ลงชื่อ</span><span class="sig-dots">...............................................</span><span class="sig-suffix">หัวหน้าหน่วยงานย่อย</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bank-box" style="margin-top:24px;">
+              <h3>ตรวจสอบบัญชีธนาคาร (โรงเรียนวัดดอนโพธิ์ทอง — ประจำ วันพฤหัสบดี ที่ 1 ตุลาคม พ.ศ. 2570)</h3>
+              <div class="table-wrap" style="margin-bottom:0;">
+                <table class="gov-table">
+                  <thead>
+                    <tr>
+                      <th style="width:160px;">เลขบัญชี</th>
+                      <th>ชื่อบัญชี</th>
+                      <th style="width:160px;">ยอดเงิน (บาท)</th>
+                      <th class="no-print" style="width:70px;">จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    
+          <tr>
+            <td class="center">747-1-00969-1</td>
+            <td>อุดหนุน</td>
+            <td class="num"><strong>0.00</strong></td>
+            <td class="center no-print">
+              <button type="button" class="btn btn-danger btn-sm btn-del-bank" data-idx="0">ลบ</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="center">710-0-55772-0</td>
+            <td>ปัจจัยพื้นฐานยากจน</td>
+            <td class="num"><strong>0.00</strong></td>
+            <td class="center no-print">
+              <button type="button" class="btn btn-danger btn-sm btn-del-bank" data-idx="1">ลบ</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="center">710-1-57232-4</td>
+            <td>อาหารกลางวัน</td>
+            <td class="num"><strong>0.00</strong></td>
+            <td class="center no-print">
+              <button type="button" class="btn btn-danger btn-sm btn-del-bank" data-idx="2">ลบ</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="center">710-0-19947-6</td>
+            <td>กองทุนอาหารกลางวัน</td>
+            <td class="num"><strong>0.00</strong></td>
+            <td class="center no-print">
+              <button type="button" class="btn btn-danger btn-sm btn-del-bank" data-idx="3">ลบ</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="center">710-1-71302-5</td>
+            <td>บำรุงการศึกษา</td>
+            <td class="num"><strong>0.00</strong></td>
+            <td class="center no-print">
+              <button type="button" class="btn btn-danger btn-sm btn-del-bank" data-idx="4">ลบ</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="center">513-0-28690-8</td>
+            <td>CONNEXT ED</td>
+            <td class="num"><strong>0.00</strong></td>
+            <td class="center no-print">
+              <button type="button" class="btn btn-danger btn-sm btn-del-bank" data-idx="5">ลบ</button>
+            </td>
+          </tr>
+        
+                    <tr class="total-row">
+                      <td colspan="2" class="center">รวมยอดเงินฝากธนาคาร</td>
+                      <td class="num">0.00</td>
+                      <td class="no-print"></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
     </main>
   </div>
   <div id="print-bundle-container" class="print-bundle"></div>
@@ -959,11 +1419,11 @@
           <div class="form-grid">
             <div class="form-group">
               <label for="tx-day">วัน</label>
-              <input type="text" id="tx-day" placeholder="เช่น 10" required>
+              <input type="text" id="tx-day" placeholder="เช่น 10" required="">
             </div>
             <div class="form-group">
               <label for="tx-month">เดือน</label>
-              <select id="tx-month" required>
+              <select id="tx-month" required="">
                 <option value="ม.ค.">ม.ค. (มกราคม)</option>
                 <option value="ก.พ.">ก.พ. (กุมภาพันธ์)</option>
                 <option value="มี.ค.">มี.ค. (มีนาคม)</option>
@@ -980,7 +1440,7 @@
             </div>
             <div class="form-group">
               <label for="tx-year">ปี (2 หลัก)</label>
-              <input type="text" id="tx-year" placeholder="เช่น 69" required>
+              <input type="text" id="tx-year" placeholder="เช่น 69" required="">
             </div>
             <div class="form-group">
               <label for="tx-doc">ที่เอกสาร</label>
@@ -996,7 +1456,7 @@
             </div>
             <div class="form-group full">
               <label for="tx-desc">รายการ</label>
-              <input type="text" id="tx-desc" placeholder="ระบุรายละเอียดรายการรับหรือจ่าย" required>
+              <input type="text" id="tx-desc" placeholder="ระบุรายละเอียดรายการรับหรือจ่าย" required="">
             </div>
             <div class="form-group">
               <label for="tx-receipt">รับ (บาท)</label>
@@ -1037,27 +1497,27 @@
           <div class="form-grid">
             <div class="form-group full">
               <label for="set-school">ชื่อสถานศึกษา</label>
-              <input type="text" id="set-school" required>
+              <input type="text" id="set-school" required="">
             </div>
             <div class="form-group full">
               <label for="set-date">วันที่รายงานเงินคงเหลือประจำวัน</label>
-              <input type="text" id="set-date" required>
+              <input type="text" id="set-date" required="">
             </div>
             <div class="form-group">
               <label for="set-prep-name">ผู้จัดทำรายงาน</label>
-              <input type="text" id="set-prep-name" required>
+              <input type="text" id="set-prep-name" required="">
             </div>
             <div class="form-group">
               <label for="set-prep-role">ตำแหน่งผู้จัดทำ</label>
-              <input type="text" id="set-prep-role" required>
+              <input type="text" id="set-prep-role" required="">
             </div>
             <div class="form-group">
               <label for="set-dir-name">หัวหน้าหน่วยงานย่อย / ผู้อำนวยการ</label>
-              <input type="text" id="set-dir-name" required>
+              <input type="text" id="set-dir-name" required="">
             </div>
             <div class="form-group">
               <label for="set-dir-role">ตำแหน่งหัวหน้าหน่วยงานย่อย</label>
-              <textarea id="set-dir-role" rows="2" required></textarea>
+              <textarea id="set-dir-role" rows="2" required=""></textarea>
             </div>
           </div>
         </div>
@@ -1081,23 +1541,23 @@
           <div class="form-grid">
             <div class="form-group full">
               <label for="ny-year-label">หัวข้อปีงบประมาณใหม่ (พ.ศ.)</label>
-              <input type="text" id="ny-year-label" value="พ.ศ.2570" required>
+              <input type="text" id="ny-year-label" value="พ.ศ.2570" required="">
             </div>
             <div class="form-group">
               <label for="ny-day">วันที่ยอดยกมา</label>
-              <input type="text" id="ny-day" value="30" required>
+              <input type="text" id="ny-day" value="30" required="">
             </div>
             <div class="form-group">
               <label for="ny-month">เดือนยอดยกมา (ย่อ)</label>
-              <input type="text" id="ny-month" value="ก.ย." required>
+              <input type="text" id="ny-month" value="ก.ย." required="">
             </div>
             <div class="form-group">
               <label for="ny-year">ปี (2 หลัก)</label>
-              <input type="text" id="ny-year" value="70" required>
+              <input type="text" id="ny-year" value="70" required="">
             </div>
             <div class="form-group full">
               <label for="ny-report-date">วันที่รายงานเงินคงเหลือประจำวัน</label>
-              <input type="text" id="ny-report-date" value="วันพฤหัสบดี ที่ 1 ตุลาคม พ.ศ. 2570" required>
+              <input type="text" id="ny-report-date" value="วันพฤหัสบดี ที่ 1 ตุลาคม พ.ศ. 2570" required="">
             </div>
             <div class="form-group full" style="flex-direction:row; align-items:center; gap:8px; margin-top:4px;">
               <input type="checkbox" id="ny-carry-balance" style="width:auto;">
@@ -1133,7 +1593,7 @@
             </div>
             <div class="form-group full">
               <label for="al-name">ชื่อรายการ (แสดงในหัวตารางและรายงานคงเหลือประจำวัน)</label>
-              <input type="text" id="al-name" placeholder="เช่น เงินอุดหนุนโครงการพิเศษ" required>
+              <input type="text" id="al-name" placeholder="เช่น เงินอุดหนุนโครงการพิเศษ" required="">
             </div>
             <div class="form-group full">
               <label for="al-short-name">ชื่อย่อ (แสดงในแถบเมนูด้านซ้าย)</label>
@@ -1153,7 +1613,7 @@
               <input type="number" step="0.01" id="al-init-bank" value="0">
             </div>
             <div class="form-group full" style="flex-direction:row; align-items:center; gap:8px; margin-top:4px;">
-              <input type="checkbox" id="al-show-daily" style="width:auto;" checked>
+              <input type="checkbox" id="al-show-daily" style="width:auto;" checked="">
               <label for="al-show-daily" style="margin:0; font-weight:500; color:var(--ink); cursor:pointer;">แสดงในรายงานเงินคงเหลือประจำวัน</label>
             </div>
           </div>
@@ -1179,7 +1639,7 @@
           <div class="form-grid">
             <div class="form-group full">
               <label for="pm-month-select">เลือกเดือนที่ต้องการพิมพ์</label>
-              <select id="pm-month-select" required></select>
+              <select id="pm-month-select" required=""></select>
             </div>
           </div>
           <p style="font-size:13px; color:var(--muted); margin:12px 0 0;">ระบบจะจัดหน้าทะเบียนคุมทุกหมวดของเดือนที่เลือก (แนวนอน) เรียงต่อกันเป็นไฟล์เดียว</p>
@@ -1204,15 +1664,15 @@
           <div class="form-grid" style="grid-template-columns:1fr;">
             <div class="form-group">
               <label for="pw-current">รหัสผ่านเดิม</label>
-              <input type="password" id="pw-current" autocomplete="current-password" required>
+              <input type="password" id="pw-current" autocomplete="current-password" required="">
             </div>
             <div class="form-group">
               <label for="pw-new">รหัสผ่านใหม่</label>
-              <input type="password" id="pw-new" autocomplete="new-password" required>
+              <input type="password" id="pw-new" autocomplete="new-password" required="">
             </div>
             <div class="form-group">
               <label for="pw-confirm">ยืนยันรหัสผ่านใหม่</label>
-              <input type="password" id="pw-confirm" autocomplete="new-password" required>
+              <input type="password" id="pw-confirm" autocomplete="new-password" required="">
             </div>
           </div>
           <div class="form-error" id="pw-form-error"></div>
@@ -1243,14 +1703,14 @@
 
   <script>
     (async function () {
-      const API_URL = "https://script.google.com/macros/s/AKfycbzZT17Ih5F0sg9a2LfAvxGmi6x0hdAi7xYiyFsRWgPYn7G5djZ8VcXlPbhEYQKsrYgH/exec";
-      const STORAGE_KEY = "school_control_register_blank_v2";
+      
+const API_URL = "https://script.google.com/macros/s/AKfycbzSY4kVQNB4fFWr_SdbCbWDYM0wu2CnBkYQT-HHRUxuc8pDg-483RkIi61jO0Z5heUJMQ/exec";
+      const STORAGE_KEY = "school_control_register_v1";
       const THEME_STORAGE_KEY = "school_control_register_theme_v1";
       const AUTH_STORAGE_KEY = "school_control_register_auth_v1";
       const SESSION_AUTH_KEY = "school_control_register_unlocked_v1";
       const DEFAULT_PASSWORD = "72010009";
 
-      
       function getSavedPassword() {
         try {
           const saved = localStorage.getItem(AUTH_STORAGE_KEY);
@@ -1413,79 +1873,43 @@
         ledgers: []
       };
 
-      // โหลดข้อมูลกลางจาก Google Sheets ก่อนสร้าง state เพื่อให้เปิดเครื่องอื่นแล้วเห็นข้อมูลชุดเดียวกัน
-      let BASE_DATA = clone(EMPTY_DATA);
-      let dataNotice = "กำลังเชื่อมต่อและโหลดข้อมูลจาก Google Sheets...";
-      let cloudLoaded = false;
+      let BASE_DATA = EMPTY_DATA;
+      let dataNotice = "";
+      try {
+        setStatus("กำลังโหลดข้อมูลจากระบบออนไลน์...");
+        const response = await fetch(API_URL);
+        if (response.ok) {
+          const cloudData = await response.json();
+          if (cloudData && cloudData.ledgers && cloudData.dailyRows) {
+            BASE_DATA = cloudData;
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cloudData));
+            setStatus("ซิงค์ข้อมูลออนไลน์ล่าสุดแล้ว");
+          } else {
+            dataNotice = "ยังไม่มีข้อมูลบนระบบออนไลน์ (นำเข้า Excel หรือเพิ่มทะเบียนคุมเพื่อเริ่มต้น)";
+          }
+        } else {
+          dataNotice = "ไม่สามารถโหลดข้อมูลจากระบบออนไลน์ได้";
+        }
+      } catch (e) {
+        dataNotice = "โหมดออฟไลน์ (ใช้ข้อมูลในเครื่อง)";
+      }
 
       function clone(obj) {
         return JSON.parse(JSON.stringify(obj));
       }
 
-      function loadCloudData() {
-        return new Promise((resolve, reject) => {
-          const callbackName = "__schoolCloudLoad_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
-          const script = document.createElement("script");
-          let finished = false;
-          const cleanup = () => {
-            if (script.parentNode) script.parentNode.removeChild(script);
-            try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
-          };
-          const timer = setTimeout(() => {
-            if (finished) return;
-            finished = true;
-            cleanup();
-            reject(new Error("หมดเวลารอข้อมูลจาก Google Sheets"));
-          }, 20000);
-
-          window[callbackName] = data => {
-            if (finished) return;
-            finished = true;
-            clearTimeout(timer);
-            cleanup();
-            if (!data || !Array.isArray(data.ledgers) || !Array.isArray(data.dailyRows)) {
-              reject(new Error("รูปแบบข้อมูลจาก Google Sheets ไม่ถูกต้อง"));
-              return;
-            }
-            resolve(data);
-          };
-          script.onerror = () => {
-            if (finished) return;
-            finished = true;
-            clearTimeout(timer);
-            cleanup();
-            reject(new Error("โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ"));
-          };
-          script.src = API_URL + "?callback=" + encodeURIComponent(callbackName) + "&_=" + Date.now();
-          document.head.appendChild(script);
-        });
-      }
-
-      try {
-        const cloudData = await loadCloudData();
-        BASE_DATA = { ...clone(EMPTY_DATA), ...cloudData };
-        cloudLoaded = true;
-        dataNotice = "เชื่อมต่อ Google Sheets แล้ว — โหลดข้อมูลออนไลน์เรียบร้อย";
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(BASE_DATA)); } catch (e) { /* cloud remains usable */ }
-      } catch (cloudError) {
-        dataNotice = "เชื่อมต่อ Google Sheets ไม่สำเร็จ — ใช้ข้อมูลสำรองในเครื่อง";
-      }
-
       function loadState() {
-        // เมื่อโหลด Cloud สำเร็จ ให้ Cloud เป็นข้อมูลหลัก ไม่ใช้ localStorage เก่ามาทับข้อมูลล่าสุด
-        if (cloudLoaded) return clone(BASE_DATA);
         try {
           const saved = localStorage.getItem(STORAGE_KEY);
           if (saved) {
             const parsed = JSON.parse(saved);
-            if (parsed && Array.isArray(parsed.ledgers) && Array.isArray(parsed.dailyRows)) return parsed;
+            if (parsed && parsed.ledgers && parsed.dailyRows) return parsed;
           }
         } catch (e) { /* ignore storage errors */ }
         return clone(BASE_DATA);
       }
 
       let state = loadState();
-      if (dataNotice) setStatus(dataNotice);
       let activeView = "daily"; // "daily" or ledger.id
       let selectedBlockIndex = "all";
       let dailyAsOfDate = ""; // YYYY-MM-DD (Gregorian), empty = latest
@@ -1495,40 +1919,25 @@
       let editingTx = null; // { ledgerId, blockIdx, entryIdx }
       let confirmCallback = null;
 
-      let cloudSaveQueue = Promise.resolve();
-
-      function saveState(label) {
-        const snapshot = JSON.stringify(state);
+      async function saveState(label) {
         try {
-          localStorage.setItem(STORAGE_KEY, snapshot);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          setStatus("กำลังบันทึกข้อมูลออนไลน์...");
+          await fetch(API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(state)
+          });
+          setStatus(label || "จัดเก็บบันทึกออนไลน์เรียบร้อย");
         } catch (e) {
-          setStatus("บันทึกออนไลน์ไม่ได้ และบันทึกในเครื่องไม่สำเร็จ");
-          return;
+          setStatus("บันทึกในเครื่องแล้ว (แต่ไม่สามารถซิงค์ออนไลน์ได้)");
         }
-
-        // เรียงคำขอบันทึกตามลำดับ ป้องกันการบันทึกหลายครั้งชนกัน
-        cloudSaveQueue = cloudSaveQueue.then(async () => {
-          try {
-            setStatus("กำลังบันทึกข้อมูลออนไลน์...");
-            await fetch(API_URL, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: snapshot
-            });
-            // no-cors อ่านผลตอบกลับไม่ได้ จึงแจ้งเพียงว่าส่งคำขอแล้ว ไม่ยืนยันว่าชีตบันทึกสำเร็จ
-            setStatus((label || "บันทึกข้อมูลแล้ว") + " — ส่งคำขอซิงค์ออนไลน์แล้ว");
-          } catch (e) {
-            setStatus("บันทึกในเครื่องแล้ว แต่ส่งข้อมูลออนไลน์ไม่สำเร็จ");
-          }
-        }).catch(() => {
-          setStatus("บันทึกในเครื่องแล้ว แต่การซิงค์ออนไลน์ขัดข้อง");
-        });
       }
 
       function setStatus(text) {
         const el = document.getElementById("save-status");
-        if (el) el.textContent = text;
+        el.textContent = text;
       }
 
       function fmt(n) {
@@ -3725,5 +4134,6 @@
       renderAll();
     })();
   </script>
-</body>
-</html>
+
+
+</body></html>

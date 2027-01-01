@@ -1412,21 +1412,72 @@
         ledgers: []
       };
 
-      // เริ่มต้นด้วยฐานข้อมูลว่าง ไม่ดึงข้อมูลรายวันเดิมจาก Cloud หรือ localStorage รุ่นก่อน
-      let BASE_DATA = EMPTY_DATA;
-      let dataNotice = "เริ่มต้นระบบด้วยข้อมูลว่าง พร้อมเชื่อมต่อ Google Sheets";
+      // โหลดข้อมูลกลางจาก Google Sheets ก่อนสร้าง state เพื่อให้เปิดเครื่องอื่นแล้วเห็นข้อมูลชุดเดียวกัน
+      let BASE_DATA = clone(EMPTY_DATA);
+      let dataNotice = "กำลังเชื่อมต่อและโหลดข้อมูลจาก Google Sheets...";
       let cloudLoaded = false;
 
       function clone(obj) {
         return JSON.parse(JSON.stringify(obj));
       }
 
+      function loadCloudData() {
+        return new Promise((resolve, reject) => {
+          const callbackName = "__schoolCloudLoad_" + Date.now() + "_" + Math.floor(Math.random() * 100000);
+          const script = document.createElement("script");
+          let finished = false;
+          const cleanup = () => {
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+          };
+          const timer = setTimeout(() => {
+            if (finished) return;
+            finished = true;
+            cleanup();
+            reject(new Error("หมดเวลารอข้อมูลจาก Google Sheets"));
+          }, 20000);
+
+          window[callbackName] = data => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            cleanup();
+            if (!data || !Array.isArray(data.ledgers) || !Array.isArray(data.dailyRows)) {
+              reject(new Error("รูปแบบข้อมูลจาก Google Sheets ไม่ถูกต้อง"));
+              return;
+            }
+            resolve(data);
+          };
+          script.onerror = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error("โหลดข้อมูลจาก Google Sheets ไม่สำเร็จ"));
+          };
+          script.src = API_URL + "?callback=" + encodeURIComponent(callbackName) + "&_=" + Date.now();
+          document.head.appendChild(script);
+        });
+      }
+
+      try {
+        const cloudData = await loadCloudData();
+        BASE_DATA = { ...clone(EMPTY_DATA), ...cloudData };
+        cloudLoaded = true;
+        dataNotice = "เชื่อมต่อ Google Sheets แล้ว — โหลดข้อมูลออนไลน์เรียบร้อย";
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(BASE_DATA)); } catch (e) { /* cloud remains usable */ }
+      } catch (cloudError) {
+        dataNotice = "เชื่อมต่อ Google Sheets ไม่สำเร็จ — ใช้ข้อมูลสำรองในเครื่อง";
+      }
+
       function loadState() {
+        // เมื่อโหลด Cloud สำเร็จ ให้ Cloud เป็นข้อมูลหลัก ไม่ใช้ localStorage เก่ามาทับข้อมูลล่าสุด
+        if (cloudLoaded) return clone(BASE_DATA);
         try {
           const saved = localStorage.getItem(STORAGE_KEY);
           if (saved) {
             const parsed = JSON.parse(saved);
-            if (parsed && parsed.ledgers && parsed.dailyRows) return parsed;
+            if (parsed && Array.isArray(parsed.ledgers) && Array.isArray(parsed.dailyRows)) return parsed;
           }
         } catch (e) { /* ignore storage errors */ }
         return clone(BASE_DATA);

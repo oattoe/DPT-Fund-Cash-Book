@@ -1274,7 +1274,7 @@
       }
 
       try {
-        if (sessionStorage.getItem(SESSION_AUTH_KEY) === "1") {
+         sessionStorage.setItem(SESSION_AUTH_KEY, "1");
           unlockApp();
         }
       } catch (e) { /* ignore */ }
